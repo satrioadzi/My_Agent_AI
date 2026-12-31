@@ -16,13 +16,13 @@ import pytest
 # mode can't change afterwards.
 sys.coinit_flags = 0
 
-# Set BEFORE importing ultron.core.config: DEFAULT_CONFIG_DIR /
+# Set BEFORE importing stray.core.config: DEFAULT_CONFIG_DIR /
 # DEFAULT_CONFIG_PATH are resolved once at import time (the install-script
 # model, where OPENJARVIS_HOME is set before the process starts). Without
-# this, the very first import of ultron.core.config in the session --
+# this, the very first import of stray.core.config in the session --
 # this file imports it below, and it's transitively imported by nearly
 # everything -- permanently binds those constants (and the ~45 modules that
-# reference them) to the developer's real ~/.openjarvis for the rest of the
+# reference them) to the developer's real ~/.stray for the rest of the
 # run, so tests touching e.g. AgentConfigEvolver or LearningOrchestrator
 # read/write real files under the developer's home directory (#787).
 _MISSING = object()
@@ -36,9 +36,9 @@ os.environ["OPENJARVIS_HOME"] = str(_TEST_HOME)
 # it before config.py and its import-time constants are initialized.
 os.environ.pop("OPENJARVIS_CONFIG", None)
 
-from ultron.core.config import GpuInfo, HardwareInfo, load_config  # noqa: E402
-from ultron.core.events import EventBus, reset_event_bus  # noqa: E402
-from ultron.core.registry import (  # noqa: E402
+from stray.core.config import GpuInfo, HardwareInfo, load_config  # noqa: E402
+from stray.core.events import EventBus, reset_event_bus  # noqa: E402
+from stray.core.registry import (  # noqa: E402
     AgentRegistry,
     BenchmarkRegistry,
     ChannelRegistry,
@@ -391,7 +391,7 @@ def _testclient_is_local():
     """TestClient sends Host: testserver; treat it as this PC so the phone-pairing
     guard only bites in tests that send a phone's Host on purpose. Not via
     monkeypatch: some fixtures call monkeypatch.undo() mid-test."""
-    from ultron import phone_link
+    from stray import phone_link
 
     phone_link.LOCAL_HOSTS.add("testserver")
     yield
@@ -400,12 +400,12 @@ def _testclient_is_local():
 
 @pytest.fixture(autouse=True)
 def _reset_omniroute_cooldown():
-    """Clear ultron_brain's dead-OmniRoute cooldown between tests so an
+    """Clear stray_brain's dead-OmniRoute cooldown between tests so an
     unmocked ConnectError in one test never skips OmniRoute in a later test."""
-    mod = sys.modules.get("ultron.server.ultron_brain")
+    mod = sys.modules.get("stray.server.stray_brain")
     if mod is not None:
         mod._OMNIROUTE_DOWN_UNTIL = 0.0
     yield
-    mod = sys.modules.get("ultron.server.ultron_brain")
+    mod = sys.modules.get("stray.server.stray_brain")
     if mod is not None:
         mod._OMNIROUTE_DOWN_UNTIL = 0.0

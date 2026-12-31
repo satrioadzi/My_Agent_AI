@@ -17,29 +17,29 @@ Every skill is a tool. Skills appear in a lightweight catalog in the agent's sys
 | **Skill** | A directory containing `skill.toml` (structured pipeline), `SKILL.md` (markdown instructions), or both |
 | **SkillManager** | Central coordinator for discovery, resolution, catalog generation, and tool wrapping |
 | **SkillTool** | Adapter that wraps any skill as a `BaseTool` so agents can invoke it |
-| **Overlay** | Sidecar file at `~/.openjarvis/learning/skills/` storing optimized descriptions and few-shot examples |
+| **Overlay** | Sidecar file at `~/.stray/learning/skills/` storing optimized descriptions and few-shot examples |
 | **Source** | A resolver for importing skills from Hermes Agent, OpenClaw, or any GitHub repo |
 
 ## Quick Start
 
 ```bash
 # List installed skills
-ultron skill list
+stray skill list
 
 # Install a skill from Hermes Agent
-ultron skill install hermes:apple-notes
+stray skill install hermes:apple-notes
 
 # Bulk install a category
-ultron skill sync hermes --category research
+stray skill sync hermes --category research
 
 # Run a skill directly
-ultron skill run math-solver -a expression="41 + 82"
+stray skill run math-solver -a expression="41 + 82"
 
 # See skill details
-ultron skill info research-and-summarize
+stray skill info research-and-summarize
 ```
 
-`ultron skill run` executes structured tool steps, including nested skills. It
+`stray skill run` executes structured tool steps, including nested skills. It
 loads only the tools that the pipeline needs; a nonempty `tools.enabled` list
 restricts that selection. Capability checks, rate limits, and audit events use
 the `skill:cli` identity, and sensitive tools ask for confirmation. Instruction-only
@@ -131,28 +131,28 @@ The YAML frontmatter follows the [agentskills.io](https://agentskills.io/specifi
 
 ```bash
 # Single skill
-ultron skill install hermes:apple-notes
+stray skill install hermes:apple-notes
 
 # Bulk install by category
-ultron skill sync hermes --category research
-ultron skill sync hermes --category coding
-ultron skill sync hermes  # everything (~150 skills)
+stray skill sync hermes --category research
+stray skill sync hermes --category coding
+stray skill sync hermes  # everything (~150 skills)
 ```
 
 ### From OpenClaw
 
 ```bash
 # Single skill (owner/slug format)
-ultron skill install openclaw:0xv4l3nt1n3/etherscan
+stray skill install openclaw:0xv4l3nt1n3/etherscan
 
 # Bulk install with search filter
-ultron skill sync openclaw --search "web3|crypto"
+stray skill sync openclaw --search "web3|crypto"
 ```
 
 ### From Any GitHub Repo
 
 ```bash
-ultron skill install github:user/repo/path/to/skill --url https://github.com/user/repo
+stray skill install github:user/repo/path/to/skill --url https://github.com/user/repo
 ```
 
 For example, install the Hermes Tweet skill when you want an agent to search
@@ -160,12 +160,12 @@ Twitter/X, read tweet replies, monitor tweets, export followers, and run
 gated post, reply, or DM workflows:
 
 ```bash
-ultron skill install github:Xquik-dev/hermes-tweet/skills/hermes-tweet --url https://github.com/Xquik-dev/hermes-tweet
+stray skill install github:Xquik-dev/hermes-tweet/skills/hermes-tweet --url https://github.com/Xquik-dev/hermes-tweet
 ```
 
 ### Config-Driven Auto Import
 
-Add sources to `~/.openjarvis/config.toml` for automatic syncing:
+Add sources to `~/.stray/config.toml` for automatic syncing:
 
 ```toml
 [skills]
@@ -188,10 +188,10 @@ When `auto_sync = true`, the SkillManager checks source freshness on each sessio
 
 ```bash
 # List configured sources
-ultron skill sources
+stray skill sources
 
 # Update all configured sources
-ultron skill update
+stray skill update
 ```
 
 If an upstream refresh fails but the source cache still contains skills,
@@ -241,17 +241,17 @@ Agents handle both skill types correctly:
 
 ## Skill Discovery from Traces
 
-Ultron can automatically mine your trace history for recurring tool sequences and surface them as candidate skills:
+Stray can automatically mine your trace history for recurring tool sequences and surface them as candidate skills:
 
 ```bash
 # Preview discovered patterns without writing
-ultron skill discover --dry-run --min-frequency 3
+stray skill discover --dry-run --min-frequency 3
 
-# Write discovered skills to ~/.openjarvis/skills/discovered/
-ultron skill discover
+# Write discovered skills to ~/.stray/skills/discovered/
+stray skill discover
 ```
 
-Discovered skills land in `~/.openjarvis/skills/discovered/` and automatically appear in `ultron skill list` on the next session.
+Discovered skills land in `~/.stray/skills/discovered/` and automatically appear in `stray skill list` on the next session.
 
 ## Skill Optimization
 
@@ -261,19 +261,19 @@ The skills learning loop uses your trace history to optimize skill descriptions 
 
 ```bash
 # Preview what would be optimized
-ultron optimize skills --dry-run
+stray optimize skills --dry-run
 
 # Run DSPy optimization
-ultron optimize skills --policy dspy --min-traces 3
+stray optimize skills --policy dspy --min-traces 3
 
 # Run GEPA evolutionary optimization
-ultron optimize skills --policy gepa --min-traces 3
+stray optimize skills --policy gepa --min-traces 3
 
 # Inspect what optimization produced
-ultron skill show-overlay research-and-summarize
+stray skill show-overlay research-and-summarize
 ```
 
-Optimization results are stored as sidecar overlays at `~/.openjarvis/learning/skills/<skill-name>/optimized.toml`. They override the skill's description and add few-shot examples to the agent's system prompt. The original skill files are never modified.
+Optimization results are stored as sidecar overlays at `~/.stray/learning/skills/<skill-name>/optimized.toml`. They override the skill's description and add few-shot examples to the agent's system prompt. The original skill files are never modified.
 
 ### Auto-Optimization
 
@@ -294,13 +294,13 @@ Measure whether skills improve agent performance:
 
 ```bash
 # Full sweep: 4 conditions × 3 seeds
-ultron bench skills
+stray bench skills
 
 # Smoke test: 4 conditions × 1 seed × 5 tasks
-ultron bench skills --max-samples 5 --seeds 42
+stray bench skills --max-samples 5 --seeds 42
 
 # Single condition
-ultron bench skills --condition skills_optimized_dspy
+stray bench skills --condition skills_optimized_dspy
 ```
 
 The four benchmark conditions are:
@@ -320,7 +320,7 @@ Results are written to `docs/superpowers/results/pinchbench-skills-eval-{date}.m
 
 | Tier | Source | Verification | Runtime |
 |------|--------|-------------|---------|
-| **Bundled** | Ships with Ultron | Implicit trust | Full access within declared capabilities |
+| **Bundled** | Ships with Stray | Implicit trust | Full access within declared capabilities |
 | **Indexed** | In official skill index, signed | SHA256 + Ed25519 | Capability-gated |
 | **Unreviewed** | Arbitrary GitHub URL | SHA256 only | Capability-gated + sandbox warning |
 | **Workspace** | Local `./skills/` directory | None (user code) | Trusted |
@@ -342,7 +342,7 @@ Skills declaring dangerous capabilities (`shell:execute`, `network:listen`, `fil
 Imported skills may include `scripts/` directories with executable code. These are **skipped by default** for security. Use `--with-scripts` to opt in:
 
 ```bash
-ultron skill install hermes:arxiv --with-scripts
+stray skill install hermes:arxiv --with-scripts
 ```
 
 ## Skill Composition
@@ -369,7 +369,7 @@ The SkillManager builds a dependency graph at discovery time and validates:
 ```toml
 [skills]
 enabled = true                    # enable/disable the skill system
-skills_dir = "~/.openjarvis/skills/"  # where skills are installed
+skills_dir = "~/.stray/skills/"  # where skills are installed
 active = "*"                      # which skills to activate ("*" = all)
 auto_discover = true              # scan skills_dir on startup
 auto_sync = false                 # pull from configured sources on startup
@@ -395,7 +395,7 @@ auto_optimize = false             # opt-in automatic optimization
 optimizer = "dspy"                # "dspy" or "gepa"
 min_traces_per_skill = 20         # minimum traces before optimizing
 optimization_interval_seconds = 86400  # at most once per day
-overlay_dir = "~/.openjarvis/learning/skills/"
+overlay_dir = "~/.stray/learning/skills/"
 ```
 
 ## Name Precedence
@@ -403,23 +403,23 @@ overlay_dir = "~/.openjarvis/learning/skills/"
 When the same skill name exists in multiple locations, closest scope wins:
 
 1. **Workspace** `./skills/` (highest priority)
-2. **User** `~/.openjarvis/skills/`
-3. **Bundled** (shipped with Ultron)
+2. **User** `~/.stray/skills/`
+3. **Bundled** (shipped with Stray)
 
 ## CLI Reference
 
 | Command | Description |
 |---------|-------------|
-| `ultron skill list` | List installed skills |
-| `ultron skill info <name>` | Show detailed skill information |
-| `ultron skill run <name> [-a key=value]` | Execute a skill directly |
-| `ultron skill install <source>:<name>` | Install from Hermes, OpenClaw, or GitHub |
-| `ultron skill sync [<source>] [--category C]` | Bulk install + update from sources |
-| `ultron skill sources` | List configured skill sources |
-| `ultron skill update` | Pull latest from configured sources |
-| `ultron skill remove <name>` | Remove an installed skill |
-| `ultron skill search <query>` | Search the skill index |
-| `ultron skill discover [--dry-run]` | Mine traces for recurring tool patterns |
-| `ultron skill show-overlay <name>` | Inspect optimization output for a skill |
-| `ultron optimize skills [--policy dspy\|gepa]` | Optimize skill descriptions + few-shot examples |
-| `ultron bench skills [--condition C]` | Run the PinchBench skills benchmark |
+| `stray skill list` | List installed skills |
+| `stray skill info <name>` | Show detailed skill information |
+| `stray skill run <name> [-a key=value]` | Execute a skill directly |
+| `stray skill install <source>:<name>` | Install from Hermes, OpenClaw, or GitHub |
+| `stray skill sync [<source>] [--category C]` | Bulk install + update from sources |
+| `stray skill sources` | List configured skill sources |
+| `stray skill update` | Pull latest from configured sources |
+| `stray skill remove <name>` | Remove an installed skill |
+| `stray skill search <query>` | Search the skill index |
+| `stray skill discover [--dry-run]` | Mine traces for recurring tool patterns |
+| `stray skill show-overlay <name>` | Inspect optimization output for a skill |
+| `stray optimize skills [--policy dspy\|gepa]` | Optimize skill descriptions + few-shot examples |
+| `stray bench skills [--condition C]` | Run the PinchBench skills benchmark |

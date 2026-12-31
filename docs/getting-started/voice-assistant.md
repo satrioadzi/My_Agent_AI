@@ -1,6 +1,6 @@
 ---
 title: PC Voice Assistant & Agent Setup
-description: Official non-interactive setup path for the Ultron PC voice assistant and HUD
+description: Official non-interactive setup path for the Stray PC voice assistant and HUD
 search:
   boost: 3
 ---
@@ -9,7 +9,7 @@ search:
 
 Setting up a phone instead? See the [Android setup guide](android.md).
 
-This guide provides the official, self-contained setup path for running OpenUltron's PC voice assistant (desktop orb, wake word, speech-to-text, text-to-speech, and HUD). Every step uses non-interactive commands so both developers and automated setup agents can execute them directly from this repository without relying on third-party setup guides.
+This guide provides the official, self-contained setup path for running Stray's PC voice assistant (desktop orb, wake word, speech-to-text, text-to-speech, and HUD). Every step uses non-interactive commands so both developers and automated setup agents can execute them directly from this repository without relying on third-party setup guides.
 
 ---
 
@@ -30,7 +30,7 @@ This guide provides the official, self-contained setup path for running OpenUltr
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
+cd Stray
 ```
 
 ---
@@ -40,13 +40,13 @@ cd OpenUltron
 Install the voice assistant, desktop server, and browser extras using the committed lockfile:
 
 ```bash
-uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser
+uv sync --locked --extra desktop --extra voice --extra stray-desktop --extra browser
 ```
 
 If Rust (and MSVC Build Tools on Windows) is installed and you want the native Rust extension (`openjarvis_rust`):
 
 ```bash
-uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
+uv sync --locked --extra desktop --extra voice --extra stray-desktop --extra browser --group desktop-native
 ```
 
 Install the HUD frontend dependencies:
@@ -67,17 +67,17 @@ Start Ollama and pull the default local fallback model:
 ollama pull qwen3.5:2b
 ```
 
-Initialize Ultron configuration non-interactively (no prompts, no telemetry opt-in):
+Initialize Stray configuration non-interactively (no prompts, no telemetry opt-in):
 
 ```bash
-uv run ultron init --engine ollama --no-download --no-analytics --force
+uv run stray init --engine ollama --no-download --no-analytics --force
 ```
 
 ---
 
 ## 4. Optional: configure OmniRoute free cloud routing
 
-`.\"Start Ultron.cmd" --setup`, typed in a terminal in Ultron's folder, can connect a free AI key for you: it asks which AI you want and checks the key. On Linux and macOS, run `uv run python -m ultron.launcher --setup --no-start` in Ultron's folder, then restart Ultron. To do it by hand, with automatic local Ollama fallback:
+`.\"Start Stray.cmd" --setup`, typed in a terminal in Stray's folder, can connect a free AI key for you: it asks which AI you want and checks the key. On Linux and macOS, run `uv run python -m stray.launcher --setup --no-start` in Stray's folder, then restart Stray. To do it by hand, with automatic local Ollama fallback:
 
 1. Install OmniRoute and bind it to loopback only (`127.0.0.1:20128`):
 
@@ -86,8 +86,8 @@ uv run ultron init --engine ollama --no-download --no-analytics --force
    OMNIROUTE_SERVER_HOST=127.0.0.1 omniroute --no-open
    ```
 
-2. Open `http://127.0.0.1:20128`, add your NVIDIA (`nvapi-...`) and/or OpenRouter (`sk-or-...`) keys, and create a combo named `ultron-free`.
-3. Create `~/.openjarvis/cloud-keys.env` (Windows: `%USERPROFILE%\.openjarvis\cloud-keys.env`) outside the repository:
+2. Open `http://127.0.0.1:20128`, add your NVIDIA (`nvapi-...`) and/or OpenRouter (`sk-or-...`) keys, and create a combo named `stray-free`.
+3. Create `~/.stray/cloud-keys.env` (Windows: `%USERPROFILE%\.stray\cloud-keys.env`) outside the repository:
 
    ```ini
    NVIDIA_API_KEY=nvapi-xxxxxxxx
@@ -95,7 +95,7 @@ uv run ultron init --engine ollama --no-download --no-analytics --force
    OMNIROUTE_LOCAL_FALLBACK=qwen3.5:2b
    ```
 
-4. Set `default_model = "ultron-free"` under `[intelligence]` in `~/.openjarvis/config.toml`.
+4. Set `default_model = "stray-free"` under `[intelligence]` in `~/.stray/config.toml`.
 
 ---
 
@@ -104,13 +104,13 @@ uv run ultron init --engine ollama --no-download --no-analytics --force
 Run the diagnostic check:
 
 ```bash
-uv run ultron doctor
+uv run stray doctor
 ```
 
 Start the API server on loopback and check its health endpoint:
 
 ```bash
-uv run ultron serve --host 127.0.0.1 --port 8000
+uv run stray serve --host 127.0.0.1 --port 8000
 ```
 
 In another shell:
@@ -126,30 +126,30 @@ curl -fsS http://127.0.0.1:8000/health
 - **Windows desktop orb + tray + HUD**:
 
   ```powershell
-  .venv\Scripts\pythonw.exe -m ultron.ultron_desktop --open
+  .venv\Scripts\pythonw.exe -m stray.stray_desktop --open
   ```
 
-  Or double-click `Start Ultron.cmd` in the repository root.
+  Or double-click `Start Stray.cmd` in the repository root.
 
 - **Any OS (API server + browser HUD)**:
 
   ```bash
-  uv run ultron gui
+  uv run stray gui
   ```
 
-  Then open `http://localhost:5173/ultron`.
+  Then open `http://localhost:5173/stray`.
 
 ---
 
 ## Fix a problem
 
-See [Troubleshooting](https://github.com/codeWithNitish01/OpenUltron#troubleshooting) in the README, or run `uv run ultron doctor`.
+See [Troubleshooting](https://github.com/codeWithNitish01/OpenUltron#troubleshooting) in the README, or run `uv run stray doctor`.
 
 ---
 
 ## Security defaults
 
-- **Loopback-only binding**: Ultron binds `127.0.0.1` by default and refuses non-loopback binds without `OPENJARVIS_API_KEY`.
+- **Loopback-only binding**: Stray binds `127.0.0.1` by default and refuses non-loopback binds without `OPENJARVIS_API_KEY`.
 - **Confirmation gates**: Destructive PC actions, outbound email sends, and risky browser clicks require explicit user confirmation before execution.
 - **Secret redaction**: API keys, tokens, and credentials are redacted before tool output reaches a cloud model or action log.
 - **Non-interactive Windows installer**: Automated environments on Windows can also invoke `deploy/windows/install.ps1 -SkipService` (or set `$env:OPENJARVIS_SKIP_SERVICE = '1'`).

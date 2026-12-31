@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.core.types import RoutingContext
-from ultron.learning._stubs import QueryAnalyzer, RouterPolicy
-from ultron.learning.routing.router import DefaultQueryAnalyzer
+from stray.core.types import RoutingContext
+from stray.learning._stubs import QueryAnalyzer, RouterPolicy
+from stray.learning.routing.router import DefaultQueryAnalyzer
 
 
 class _DummyRouter(RouterPolicy):

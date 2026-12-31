@@ -14,8 +14,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from ultron.connectors._stubs import Document
-from ultron.core.registry import ConnectorRegistry
+from stray.connectors._stubs import Document
+from stray.core.registry import ConnectorRegistry
 
 # ---------------------------------------------------------------------------
 # Helpers — fake API payloads
@@ -61,11 +61,11 @@ def connector(tmp_path: Path):
     """GCalendarConnector pointing at a tmp credentials path (no file yet)."""
     from unittest.mock import patch
 
-    from ultron.connectors.gcalendar import GCalendarConnector  # noqa: PLC0415
+    from stray.connectors.gcalendar import GCalendarConnector  # noqa: PLC0415
 
     creds_path = str(tmp_path / "gcalendar.json")
     with patch(
-        "ultron.connectors.oauth._SHARED_GOOGLE_CREDENTIALS_PATH",
+        "stray.connectors.oauth._SHARED_GOOGLE_CREDENTIALS_PATH",
         str(tmp_path / "google_shared.json"),
     ):
         yield GCalendarConnector(credentials_path=creds_path)
@@ -99,8 +99,8 @@ def test_auth_url(connector) -> None:
 # ---------------------------------------------------------------------------
 
 
-@patch("ultron.connectors.gcalendar._gcal_api_calendars_list")
-@patch("ultron.connectors.gcalendar._gcal_api_events_list")
+@patch("stray.connectors.gcalendar._gcal_api_calendars_list")
+@patch("stray.connectors.gcalendar._gcal_api_events_list")
 def test_sync_yields_events(
     mock_events,
     mock_calendars,
@@ -138,7 +138,7 @@ def test_sync_yields_events(
 
 def test_parse_event_timestamp_handles_all_day_events() -> None:
     """All-day events use their calendar date, not the current wall clock."""
-    from ultron.connectors.gcalendar import _parse_event_timestamp  # noqa: PLC0415
+    from stray.connectors.gcalendar import _parse_event_timestamp  # noqa: PLC0415
 
     timestamp = _parse_event_timestamp({"start": {"date": "2024-05-26"}})
 
@@ -184,7 +184,7 @@ def test_mcp_tools(connector) -> None:
 
 def test_registry() -> None:
     """GCalendarConnector can be registered and retrieved via ConnectorRegistry."""
-    from ultron.connectors.gcalendar import GCalendarConnector  # noqa: PLC0415
+    from stray.connectors.gcalendar import GCalendarConnector  # noqa: PLC0415
 
     # The registry is cleared before each test by the autouse conftest fixture,
     # so we imperatively re-register here (same pattern as test_gmail.py).
@@ -201,7 +201,7 @@ def test_registry() -> None:
 
 def test_calendar_id_is_escaped_in_urls(monkeypatch: pytest.MonkeyPatch) -> None:
     """Holiday and birthday calendars have a ``#`` in their ID."""
-    from ultron.connectors import gcalendar
+    from stray.connectors import gcalendar
 
     paths: List[str] = []
 

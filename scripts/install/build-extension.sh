@@ -8,21 +8,21 @@
 
 set -euo pipefail
 
-OPENJARVIS_HOME="${OPENJARVIS_HOME:-$HOME/.openjarvis}"
+OPENJARVIS_HOME="${OPENJARVIS_HOME:-$HOME/.stray}"
 # Self-heal PATH for cargo and uv: install-rust.sh installs to ~/.cargo/bin
 # and install.sh installs uv to ~/.local/bin, but neither export propagates
 # to subsequent subprocess invocations.
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 SRC_DIR="$OPENJARVIS_HOME/src"
-# The venv the runtime actually uses. ultron-wrapper.sh execs
-# "$OPENJARVIS_HOME/.venv/bin/ultron", so this — not a venv that `uv run`
+# The venv the runtime actually uses. stray-wrapper.sh execs
+# "$OPENJARVIS_HOME/.venv/bin/stray", so this — not a venv that `uv run`
 # happens to resolve from the cwd — is where the extension has to land.
 VENV_DIR="$OPENJARVIS_HOME/.venv"
 STATE_DIR="$OPENJARVIS_HOME/.state"
 LOG="$STATE_DIR/extension-build.log"
 BUILT="$STATE_DIR/extension-built"
 FAILED="$STATE_DIR/extension-failed"
-MANIFEST="$SRC_DIR/rust/crates/ultron-python/Cargo.toml"
+MANIFEST="$SRC_DIR/rust/crates/stray-python/Cargo.toml"
 
 mkdir -p "$STATE_DIR"
 

@@ -11,7 +11,7 @@ const texts = () => openChat().lines.map((l) => l.text);
 it('starts with the main chat, also when what was saved is unreadable', () => {
   expect(readChats()).toMatchObject({ open: MAIN, list: [{ id: MAIN, title: 'Main chat' }] });
   for (const bad of ['{half', 'null', '{"list":5,"open":"gone"}']) {
-    kept.set('ultron.phone.chats', bad);
+    kept.set('stray.phone.chats', bad);
     expect(openChat().id).toBe(MAIN);
   }
 });
@@ -37,7 +37,7 @@ it('gives every chat its own yes, and the main one the id the PC knows', () => {
 it('stays in its chat when another tab opens one', () => {
   const { open } = newChat();
   saveTurn(open, 'private', 'ok');
-  kept.set('ultron.phone.chats', JSON.stringify({ ...readChats(), open: MAIN }));
+  kept.set('stray.phone.chats', JSON.stringify({ ...readChats(), open: MAIN }));
   expect(readChats().open).toBe(open);
 });
 
@@ -60,7 +60,7 @@ it('deletes a chat, and only empties the main one', () => {
   const { open } = newChat();
   saveTurn(open, 'secret', 'c');
   expect(deleteChat(open).open).toBe(MAIN);
-  expect(kept.get('ultron.phone.chats')).not.toContain('secret');
+  expect(kept.get('stray.phone.chats')).not.toContain('secret');
   const after = deleteChat(MAIN);
   expect(after.list).toEqual([{ id: MAIN, title: 'Main chat', lines: [] }]);
   expect(after.clearedAt).toBeGreaterThan(0);

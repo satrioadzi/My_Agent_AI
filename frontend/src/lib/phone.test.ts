@@ -3,7 +3,7 @@ import { cameraCommand, askedLook, isBlack, localModel, lookCommand, shownLook, 
 
 describe('cameraCommand', () => {
   it.each([
-    ['Ultron, open the front camera.', 'front'],
+    ['Stray, open the front camera.', 'front'],
     ['switch to the rear camera', 'back'],
     ['use both cameras', 'both'],
     ['vision mode', 'on'],
@@ -33,7 +33,7 @@ describe('lookCommand', () => {
 
   it.each([
     ['Switch to humanoid.', 'humanoid'],
-    ['Ultron, can you switch to your humanoid form?', 'humanoid'],
+    ['Stray, can you switch to your humanoid form?', 'humanoid'],
     ['change to human version please', 'humanoid'],
     ['go back to humanoid', 'humanoid'],
     ['turn on the hologram', 'humanoid'],
@@ -120,7 +120,7 @@ describe('on each device', () => {
     vi.stubGlobal('navigator', { userAgent, maxTouchPoints: o.touch ?? 0 });
     vi.stubGlobal('window', {
       ...(o.app ? { __TAURI_INTERNALS__: {} } : {}),
-      location: { pathname: '/ultron', search: '', hash: o.hash ?? '' },
+      location: { pathname: '/stray', search: '', hash: o.hash ?? '' },
       history: { replaceState },
     });
     return { ...(await import('./phone')), replaceState };
@@ -161,9 +161,9 @@ describe('on each device', () => {
 
   it('keeps the key from a setup link and clears the address bar', async () => {
     const p = await device(IPHONE, { hash: '#pair=secret%2Bkey' });
-    expect(p.setupLink(PC, 'secret+key')).toBe(`${PC}/ultron#pair=secret%2Bkey`);
+    expect(p.setupLink(PC, 'secret+key')).toBe(`${PC}/stray#pair=secret%2Bkey`);
     expect(p.loadLink().key).toBe('secret+key');
-    expect(p.replaceState).toHaveBeenCalledWith(null, '', '/ultron');
+    expect(p.replaceState).toHaveBeenCalledWith(null, '', '/stray');
     window.location.hash = '';
     expect(p.loadLink().key).toBe('secret+key');
   });
@@ -181,8 +181,8 @@ describe('on each device', () => {
     p.saveLink({ ...p.loadLink(), key: 'pair-key' });
     expect(await p.checkLink()).toBe(true);
     expect(p.hub()).toBe('');
-    expect(asked.mock.calls.map(([url]) => url)).toEqual(['/v1/ultron/phone']);
-    expect(asked.mock.calls[0][1]?.headers).toEqual({ 'X-Ultron-Phone': 'pair-key' });
+    expect(asked.mock.calls.map(([url]) => url)).toEqual(['/v1/stray/phone']);
+    expect(asked.mock.calls[0][1]?.headers).toEqual({ 'X-Stray-Phone': 'pair-key' });
   });
 
   it('Android app: asks the saved address', async () => {
@@ -190,7 +190,7 @@ describe('on each device', () => {
     p.saveLink({ ...p.loadLink(), address: `${PC}/`, key: 'pair-key' });
     expect(await p.checkLink()).toBe(true);
     expect(p.hub()).toBe(PC);
-    expect(asked.mock.calls[0][0]).toBe(`${PC}/v1/ultron/phone`);
+    expect(asked.mock.calls[0][0]).toBe(`${PC}/v1/stray/phone`);
   });
 });
 

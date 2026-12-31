@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import ToolResult
-from ultron.mcp.protocol import (
+from stray.core.events import EventBus, EventType
+from stray.core.types import ToolResult
+from stray.mcp.protocol import (
     INVALID_PARAMS,
     METHOD_NOT_FOUND,
     MCPRequest,
 )
-from ultron.mcp.server import MCPServer
-from ultron.tools._stubs import BaseTool, ToolSpec
-from ultron.tools.calculator import CalculatorTool
-from ultron.tools.think import ThinkTool
+from stray.mcp.server import MCPServer
+from stray.tools._stubs import BaseTool, ToolSpec
+from stray.tools.calculator import CalculatorTool
+from stray.tools.think import ThinkTool
 
 
 class _ProbeTool(BaseTool):

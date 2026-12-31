@@ -42,7 +42,7 @@ export async function saveCloudKey(keyName: string, keyValue: string): Promise<v
 
 // Cached API base URL fetched from the Tauri backend at startup.
 // This avoids hardcoding the port — the Rust backend is the single
-// source of truth for ULTRON_PORT.
+// source of truth for STRAY_PORT.
 let _tauriApiBase: string | null = null;
 
 /** Pre-fetch the API base URL from the Tauri backend (call once at init). */
@@ -77,7 +77,7 @@ export const getBase = (): string => {
   return '';
 };
 
-// Resolve the local server API key (OPENJARVIS_API_KEY). When `ultron serve`
+// Resolve the local server API key (OPENJARVIS_API_KEY). When `stray serve`
 // is started with a key, AuthMiddleware 401s every /v1 and /api request that
 // lacks a Bearer token — so the frontend must send it (#266). Sourced from the
 // same settings blob as the API URL, with an optional build-time env override.
@@ -108,11 +108,11 @@ export const authHeaders = (
     : { ...extra };
   // Owner lock: prove this window is the owner's so owner-only actions run.
   const owner =
-    typeof localStorage !== 'undefined' ? localStorage.getItem('ultron.owner') : '';
-  if (owner) h['X-Ultron-Owner'] = owner;
+    typeof localStorage !== 'undefined' ? localStorage.getItem('stray.owner') : '';
+  if (owner) h['X-Stray-Owner'] = owner;
   // Phone link (Android app only): lets the paired phone reach the PC (lib/phone.ts).
   const phone = getPhonePairKey();
-  if (phone) h['X-Ultron-Phone'] = phone;
+  if (phone) h['X-Stray-Phone'] = phone;
   return h;
 };
 
@@ -287,9 +287,9 @@ export async function fetchServerInfo(): Promise<ServerInfo> {
 }
 
 /** The active brain + local model wiring, for an error report's Diagnostics section. */
-export async function fetchUltronDiagnostics(): Promise<Record<string, unknown> | null> {
+export async function fetchStrayDiagnostics(): Promise<Record<string, unknown> | null> {
   try {
-    const res = await apiFetch('/v1/ultron/diagnostics');
+    const res = await apiFetch('/v1/stray/diagnostics');
     if (!res.ok) return null;
     const data: unknown = await res.json();
     return data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
@@ -1094,7 +1094,7 @@ export async function getMemoryStats(): Promise<MemoryStats> {
   try {
     res = await apiFetch(`/v1/memory/stats`);
   } catch {
-    throw new Error('Could not reach the Ultron API. Check the server status and API URL, then retry.');
+    throw new Error('Could not reach the Stray API. Check the server status and API URL, then retry.');
   }
   if (!res.ok) {
     const detail = await memoryErrorDetail(res, 'Memory status request failed');

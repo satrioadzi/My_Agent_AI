@@ -6,10 +6,10 @@ from collections.abc import AsyncIterator, Sequence
 from typing import Any, Dict, List
 from unittest import mock
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import Message, Role, TelemetryRecord
-from ultron.engine._base import InferenceEngine
-from ultron.telemetry.wrapper import instrumented_generate
+from stray.core.events import EventBus, EventType
+from stray.core.types import Message, Role, TelemetryRecord
+from stray.engine._base import InferenceEngine
+from stray.telemetry.wrapper import instrumented_generate
 
 
 class _StubEngine(InferenceEngine):

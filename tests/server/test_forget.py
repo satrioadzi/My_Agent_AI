@@ -6,12 +6,12 @@ import pytest
 
 pytest.importorskip("fastapi")
 
-from ultron.server import assistant_tools, ultron_safety  # noqa: E402
+from stray.server import assistant_tools, stray_safety  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _own_db(tmp_path, monkeypatch):
-    monkeypatch.setattr(ultron_safety, "DB_PATH", tmp_path / "ultron.db")
+    monkeypatch.setattr(stray_safety, "DB_PATH", tmp_path / "stray.db")
 
 
 def _forget(words: str, *facts: str) -> tuple[str, list[str]]:

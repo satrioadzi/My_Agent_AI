@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from ultron.core.types import Message, Role
-from ultron.engine.cloud import CloudEngine
+from stray.core.types import Message, Role
+from stray.engine.cloud import CloudEngine
 
 
 @pytest.mark.asyncio

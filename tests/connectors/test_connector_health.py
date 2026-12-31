@@ -10,20 +10,20 @@ import pytest
 
 # All connectors that should be testable without credentials
 _LOCAL_CONNECTORS = [
-    ("apple_notes", "ultron.connectors.apple_notes", "AppleNotesConnector"),
-    ("imessage", "ultron.connectors.imessage", "IMessageConnector"),
+    ("apple_notes", "stray.connectors.apple_notes", "AppleNotesConnector"),
+    ("imessage", "stray.connectors.imessage", "IMessageConnector"),
 ]
 
 _TOKEN_CONNECTORS = [
-    ("gmail_imap", "ultron.connectors.gmail_imap", "GmailIMAPConnector"),
-    ("outlook", "ultron.connectors.outlook", "OutlookConnector"),
-    ("slack", "ultron.connectors.slack_connector", "SlackConnector"),
-    ("notion", "ultron.connectors.notion", "NotionConnector"),
-    ("granola", "ultron.connectors.granola", "GranolaConnector"),
-    ("gdrive", "ultron.connectors.gdrive", "GDriveConnector"),
-    ("gcalendar", "ultron.connectors.gcalendar", "GCalendarConnector"),
-    ("gcontacts", "ultron.connectors.gcontacts", "GContactsConnector"),
-    ("dropbox", "ultron.connectors.dropbox", "DropboxConnector"),
+    ("gmail_imap", "stray.connectors.gmail_imap", "GmailIMAPConnector"),
+    ("outlook", "stray.connectors.outlook", "OutlookConnector"),
+    ("slack", "stray.connectors.slack_connector", "SlackConnector"),
+    ("notion", "stray.connectors.notion", "NotionConnector"),
+    ("granola", "stray.connectors.granola", "GranolaConnector"),
+    ("gdrive", "stray.connectors.gdrive", "GDriveConnector"),
+    ("gcalendar", "stray.connectors.gcalendar", "GCalendarConnector"),
+    ("gcontacts", "stray.connectors.gcontacts", "GContactsConnector"),
+    ("dropbox", "stray.connectors.dropbox", "DropboxConnector"),
 ]
 
 _ALL_CONNECTORS = _LOCAL_CONNECTORS + _TOKEN_CONNECTORS
@@ -124,8 +124,8 @@ def test_knowledge_store_has_data() -> None:
 
     Skips if the DB is missing or has no indexed rows (fresh install / empty store).
     """
-    from ultron.connectors.store import KnowledgeStore
-    from ultron.core.config import DEFAULT_CONFIG_DIR
+    from stray.connectors.store import KnowledgeStore
+    from stray.core.config import DEFAULT_CONFIG_DIR
 
     db_path = DEFAULT_CONFIG_DIR / "knowledge.db"
     if not db_path.exists():
@@ -152,8 +152,8 @@ def test_knowledge_store_sources_have_chunks() -> None:
 
     Skips if the DB is missing or empty (same as test_knowledge_store_has_data).
     """
-    from ultron.connectors.store import KnowledgeStore
-    from ultron.core.config import DEFAULT_CONFIG_DIR
+    from stray.connectors.store import KnowledgeStore
+    from stray.core.config import DEFAULT_CONFIG_DIR
 
     db_path = DEFAULT_CONFIG_DIR / "knowledge.db"
     if not db_path.exists():

@@ -19,7 +19,7 @@ const item = (title: string) => `<item><title>${title}</title><pubDate>Mon, 28 D
 const place = { name: 'Pune', admin1: 'Maharashtra', country: 'India', latitude: 18.5, longitude: 73.9 };
 let kept: Map<string, string>, rain: number, places: object[] | undefined, online: boolean;
 beforeEach(() => {
-  kept = new Map([['ultron.phone.city', 'Pune']]);
+  kept = new Map([['stray.phone.city', 'Pune']]);
   vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
   vi.stubGlobal('fetch', async (url: string) => {
     if (!online) throw new Error('offline');
@@ -40,7 +40,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 const brief = async (text = 'morning brief') => runCommand(parseCommand(text)!);
 
-it.each(['morning brief', 'Ultron, give me my morning brief please', 'brief me', 'daily briefing', "what's my morning brief?", 'read me the daily brief'])('knows "%s"', (text) =>
+it.each(['morning brief', 'Stray, give me my morning brief please', 'brief me', 'daily briefing', "what's my morning brief?", 'read me the daily brief'])('knows "%s"', (text) =>
   expect(parseCommand(text)).toEqual({ action: 'brief', text: '' }),
 );
 
@@ -85,7 +85,7 @@ it('keeps the city you name for the next time', async () => {
 it('does not keep a city that does not exist', async () => {
   places = undefined;
   expect(await brief('morning brief for Xyzzy')).toContain('I found no place called Xyzzy.');
-  expect(kept.get('ultron.phone.city')).toBe('Pune');
+  expect(kept.get('stray.phone.city')).toBe('Pune');
 });
 
 it('still gives what it could get', async () => {
@@ -97,5 +97,5 @@ it('still gives what it could get', async () => {
 
 it('is a step in a routine, with the app opened last', async () => {
   expect(await routineCommand('when I wake up, open Spotify, volume 30 and morning brief')).toBe('Saved. “good morning” will do this: volume 30, morning brief and open Spotify.');
-  expect(await routineCommand('Good morning, Ultron')).toMatch(/^volume\. Good morning\. It’s Monday.*open\.$/);
+  expect(await routineCommand('Good morning, Stray')).toMatch(/^volume\. Good morning\. It’s Monday.*open\.$/);
 });

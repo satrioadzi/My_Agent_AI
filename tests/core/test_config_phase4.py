@@ -1,13 +1,13 @@
-"""Tests for LearningConfig and its integration into UltronConfig."""
+"""Tests for LearningConfig and its integration into StrayConfig."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from ultron.core.config import (
+from stray.core.config import (
     HardwareInfo,
     LearningConfig,
-    UltronConfig,
+    StrayConfig,
     generate_default_toml,
     load_config,
 )
@@ -35,8 +35,8 @@ class TestLearningConfig:
         assert cfg.metrics.cost_weight == 0.3
         assert cfg.metrics.efficiency_weight == 0.3
 
-    def test_ultron_config_has_learning(self) -> None:
-        cfg = UltronConfig()
+    def test_stray_config_has_learning(self) -> None:
+        cfg = StrayConfig()
         assert hasattr(cfg, "learning")
         assert isinstance(cfg.learning, LearningConfig)
         assert cfg.learning.routing.policy == "heuristic"

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Ultron native Windows installer.
+    Stray native Windows installer.
 
 .DESCRIPTION
     Phase-1 of the native-Windows-support RFC (#298). Mirrors the
@@ -14,22 +14,22 @@
          see #432).
       3. Check git on PATH.
       4. Install uv (https://astral.sh/uv) if absent.
-      5. Clone the Ultron repository to $env:LOCALAPPDATA\Ultron
+      5. Clone the Stray repository to $env:LOCALAPPDATA\Stray
          (override with $env:OPENJARVIS_HOME).
       5b. Check for MSVC build tools and explain how to install them if absent - the mandatory
          openjarvis-rust extension is compiled from source in step 6.
       6. Run `uv sync --extra desktop --group desktop-native` so the FastAPI
          server, speech backend, and native extension are importable.
-      7. Add Ultron to the Desktop and the Start Menu (the launcher writes
+      7. Add Stray to the Desktop and the Start Menu (the launcher writes
          them, so the shortcut matches how the app is actually started).
       8. Optionally register the scheduled-task service (see
-         deploy/windows/ultron-service.ps1).
+         deploy/windows/stray-service.ps1).
 
     Usage (one-liner):
-      irm https://codeWithNitish01.github.io/OpenUltron/install.ps1 | iex
+      irm https://codeWithNitish01.github.io/Stray/install.ps1 | iex
 
     Usage (file invocation, supports flags):
-      irm https://codeWithNitish01.github.io/OpenUltron/install.ps1 -OutFile install.ps1
+      irm https://codeWithNitish01.github.io/Stray/install.ps1 -OutFile install.ps1
       .\install.ps1 -SkipService
 
     Flags (when running the file directly):
@@ -208,7 +208,7 @@ $pyMajor = [int]$verMatch.Groups[1].Value
 $pyMinor = [int]$verMatch.Groups[2].Value
 if ($pyMajor -ne 3 -or $pyMinor -lt 11 -or $pyMinor -gt 13) {
     Write-Fail @"
-Found Python $pyMajor.$pyMinor at $pythonExe, but Ultron requires
+Found Python $pyMajor.$pyMinor at $pythonExe, but Stray requires
 3.11 - 3.13. Python 3.14 has no numpy Windows wheels yet (#432, will
 re-open once numpy ships cp314).
 "@
@@ -273,7 +273,7 @@ Write-Ok "uv ($uvExe)"
 $installRoot = if ($env:OPENJARVIS_HOME) {
     $env:OPENJARVIS_HOME
 } else {
-    Join-Path $env:LOCALAPPDATA 'Ultron'
+    Join-Path $env:LOCALAPPDATA 'Stray'
 }
 $srcDir = Join-Path $installRoot 'src'
 
@@ -320,7 +320,7 @@ if (Test-Path (Join-Path $srcDir '.git')) {
 
 # `--group desktop-native` builds openjarvis-rust from source via maturin
 # (pyproject.toml pins it to a local path; it is not published to PyPI), and
-# src/ultron/_rust_bridge.py raises a hard ImportError when the module is
+# src/stray/_rust_bridge.py raises a hard ImportError when the module is
 # missing - there is no pure-Python fallback. maturin will bootstrap a Rust
 # toolchain into a temp dir if cargo is absent, which is why this failure is
 # so confusing: cargo appears to run fine and then every build script dies at
@@ -471,7 +471,7 @@ if (-not $ollamaReady) {
 
 $modelPullOk = $false
 if ($ollamaReady) {
-    Write-Info "Pulling qwen3.5:2b (~1.5 GB) so 'ultron' works on first run..."
+    Write-Info "Pulling qwen3.5:2b (~1.5 GB) so 'stray' works on first run..."
     & $ollamaExe pull 'qwen3.5:2b'
     if ($LASTEXITCODE -eq 0) {
         $modelPullOk = $true
@@ -484,18 +484,18 @@ if ($ollamaReady) {
 }
 
 # ---------------------------------------------------------------------------
-# 9. ultron.cmd shim - so bare `ultron` works in any new PowerShell
+# 9. stray.cmd shim - so bare `stray` works in any new PowerShell
 # ---------------------------------------------------------------------------
 
 $binDir = Join-Path $installRoot 'bin'
-$shimPath = Join-Path $binDir 'ultron.cmd'
+$shimPath = Join-Path $binDir 'stray.cmd'
 
 if (-not (Test-Path $binDir)) {
     New-Item -ItemType Directory -Path $binDir | Out-Null
 }
 
 # %~dp0 in a .cmd file resolves to the directory containing the script,
-# so the shim is self-locating - moving %LOCALAPPDATA%\Ultron won't
+# so the shim is self-locating - moving %LOCALAPPDATA%\Stray won't
 # break it as long as the user moves the whole tree. `uv` is resolved
 # from PATH at runtime (astral installer adds it to User PATH); avoids
 # pinning to the install-time uv.exe path which can shift on uv updates.
@@ -503,16 +503,16 @@ $shimContent = @"
 @echo off
 setlocal
 set "SRC=%~dp0..\src"
-uv run --project "%SRC%" ultron %*
+uv run --project "%SRC%" stray %*
 "@
 Set-Content -Path $shimPath -Value $shimContent -Encoding ASCII
 
-# Add %LOCALAPPDATA%\Ultron\bin to User PATH if it isn't already
+# Add %LOCALAPPDATA%\Stray\bin to User PATH if it isn't already
 # there. The current process won't see it until restart - handled in the
 # final banner.
 #
 # Compare against the EXPANDED form: a previous install may have written
-# the entry as `%LOCALAPPDATA%\Ultron\bin` (unexpanded) into User
+# the entry as `%LOCALAPPDATA%\Stray\bin` (unexpanded) into User
 # PATH, and a literal `-ieq` against the expanded `$binDir` would miss
 # it and append a duplicate every re-run.
 $userPath = [System.Environment]::GetEnvironmentVariable('Path', 'User')
@@ -529,13 +529,13 @@ if (-not $pathOnUser) {
     [System.Environment]::SetEnvironmentVariable('Path', $newUserPath, 'User')
     $pathNeedsRefresh = $true
 }
-Write-Ok "ultron shim installed at $shimPath"
+Write-Ok "stray shim installed at $shimPath"
 
 # ---------------------------------------------------------------------------
 # 9b. Desktop and Start Menu shortcuts
 # ---------------------------------------------------------------------------
 
-# The launcher itself writes them (`ultron.launcher --shortcut`) through
+# The launcher itself writes them (`stray.launcher --shortcut`) through
 # IShellLinkW and IPersistFile called with ctypes, so the .lnk format lives in
 # one tested place, no extra package (comtypes, pywin32) has to be installed for
 # it, and it asks Windows where the Desktop really is instead of assuming
@@ -544,10 +544,10 @@ Write-Ok "ultron shim installed at $shimPath"
 # install still succeeds.
 $srcPython = Join-Path $srcDir '.venv\Scripts\python.exe'
 if (Test-Path $srcPython) {
-    Write-Info "Adding Ultron to the Desktop and the Start Menu..."
+    Write-Info "Adding Stray to the Desktop and the Start Menu..."
     Push-Location $srcDir
     try {
-        & $srcPython -m ultron.launcher --shortcut
+        & $srcPython -m stray.launcher --shortcut
         $shortcutOk = ($LASTEXITCODE -eq 0)
     } finally {
         Pop-Location
@@ -556,7 +556,7 @@ if (Test-Path $srcPython) {
         Write-Ok "Shortcuts added (Desktop and Start Menu)"
     } else {
         Write-Warn2 "Couldn't add the shortcuts; add them later with:"
-        Write-Warn2 "  cd `"$srcDir`"; .venv\Scripts\python.exe -m ultron.launcher --shortcut"
+        Write-Warn2 "  cd `"$srcDir`"; .venv\Scripts\python.exe -m stray.launcher --shortcut"
     }
 } else {
     Write-Warn2 "No virtual environment at $srcPython - skipping the shortcuts."
@@ -566,7 +566,7 @@ if (Test-Path $srcPython) {
 # 10. Optional: register the scheduled-task service
 # ---------------------------------------------------------------------------
 
-$serviceScript = Join-Path $srcDir 'deploy\windows\ultron-service.ps1'
+$serviceScript = Join-Path $srcDir 'deploy\windows\stray-service.ps1'
 $shouldInstallService = $false
 
 # Pre-check admin if the user wants the service - Register-ScheduledTask
@@ -600,7 +600,7 @@ if ($Service) {
     $isInteractive = [Environment]::UserInteractive `
         -and -not [System.Console]::IsInputRedirected
     if ($isInteractive) {
-        $reply = Read-Host "Register Ultron as a Windows scheduled task (auto-start at logon, loopback only)? [y/N]"
+        $reply = Read-Host "Register Stray as a Windows scheduled task (auto-start at logon, loopback only)? [y/N]"
         $shouldInstallService = ($reply -match '^[yY]')
     } else {
         Write-Warn2 "Non-interactive install - skipping scheduled-task setup."
@@ -618,7 +618,7 @@ if ($shouldInstallService) {
     if ($LASTEXITCODE -ne 0) {
         Write-Fail "Scheduled task setup failed."
     }
-    Write-Ok "Scheduled task 'Ultron' registered (loopback default)."
+    Write-Ok "Scheduled task 'Stray' registered (loopback default)."
 }
 
 # ---------------------------------------------------------------------------
@@ -627,7 +627,7 @@ if ($shouldInstallService) {
 
 Write-Host ""
 Write-Host "  +----------------------------------+" -ForegroundColor Green
-Write-Host "  |   Ultron install complete    |" -ForegroundColor Green
+Write-Host "  |   Stray install complete    |" -ForegroundColor Green
 Write-Host "  +----------------------------------+" -ForegroundColor Green
 Write-Host ""
 Write-Host "  Repo:    $srcDir"
@@ -635,12 +635,12 @@ Write-Host "  Repo:    $srcDir"
 # Tell the truth about what the user can run next, given (a) whether the
 # starter model finished pulling and (b) whether the User-PATH update
 # needs a fresh PowerShell to take effect.
-$nextCmd = if ($modelPullOk) { 'ultron' } else { 'ultron doctor' }
+$nextCmd = if ($modelPullOk) { 'stray' } else { 'stray doctor' }
 
 if ($pathNeedsRefresh) {
     Write-Host ""
     Write-Host "  Run it:  open a NEW PowerShell, then: $nextCmd" -ForegroundColor Yellow
-    Write-Host "           (the ultron shim was added to your User PATH; the"
+    Write-Host "           (the stray shim was added to your User PATH; the"
     Write-Host "            current PowerShell won't see it until restart)"
 } else {
     Write-Host "  Run it:  $nextCmd"
@@ -650,14 +650,14 @@ if (-not $modelPullOk) {
     Write-Host ""
     Write-Host "  NOTE: the qwen3.5:2b model didn't finish downloading." -ForegroundColor Yellow
     Write-Host "        Chat will fail until the bg-orchestrator finishes the retry."
-    Write-Host "        'ultron doctor' shows progress."
+    Write-Host "        'stray doctor' shows progress."
 }
 
 if ($shouldInstallService) {
     Write-Host ""
-    Write-Host "  Service: schtasks /Query /TN Ultron     (status)"
+    Write-Host "  Service: schtasks /Query /TN Stray     (status)"
     Write-Host "           powershell -File `"$serviceScript`" uninstall    (remove)"
 }
 Write-Host ""
-Write-Host "  Docs:    https://codeWithNitish01.github.io/OpenUltron/"
+Write-Host "  Docs:    https://codeWithNitish01.github.io/Stray/"
 Write-Host ""

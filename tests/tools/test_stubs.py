@@ -6,13 +6,13 @@ import json
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import ToolCall, ToolResult
-from ultron.security.audit import AuditLogger
-from ultron.security.capabilities import DEFAULT_TOOL_CAPABILITIES
-from ultron.security.types import ThreatLevel
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
-from ultron.tools.code_interpreter import CodeInterpreterTool
+from stray.core.events import EventBus, EventType
+from stray.core.types import ToolCall, ToolResult
+from stray.security.audit import AuditLogger
+from stray.security.capabilities import DEFAULT_TOOL_CAPABILITIES
+from stray.security.types import ThreatLevel
+from stray.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from stray.tools.code_interpreter import CodeInterpreterTool
 
 # ---------------------------------------------------------------------------
 # Helpers

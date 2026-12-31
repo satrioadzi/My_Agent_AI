@@ -1,14 +1,14 @@
 # launchd Service (macOS)
 
-Ultron includes a launchd property list (plist) for running the API server as a background service on macOS. This provides automatic startup at login, automatic restart if the process exits, and log capture.
+Stray includes a launchd property list (plist) for running the API server as a background service on macOS. This provides automatic startup at login, automatic restart if the process exits, and log capture.
 
 ## Prerequisites
 
-Before installing the service, ensure that Ultron is installed and the `ultron` command is available at `/usr/local/bin/ultron`. If you installed via `uv` or `pip` with a different prefix, adjust the path in the plist accordingly.
+Before installing the service, ensure that Stray is installed and the `stray` command is available at `/usr/local/bin/stray`. If you installed via `uv` or `pip` with a different prefix, adjust the path in the plist accordingly.
 
 ```bash
-git clone https://github.com/codeWithNitish01/OpenUltron.git && cd OpenUltron && uv sync --extra server
-which ultron  # Verify the installation path
+git clone https://github.com/codeWithNitish01/OpenUltron.git && cd Stray && uv sync --extra server
+which stray  # Verify the installation path
 ```
 
 Also ensure that an inference engine (such as Ollama) is running and accessible on the machine.
@@ -18,8 +18,8 @@ Also ensure that an inference engine (such as Ollama) is running and accessible 
 Copy the plist file to `~/Library/LaunchAgents` and load it:
 
 ```bash
-cp deploy/launchd/com.openjarvis.plist ~/Library/LaunchAgents/
-launchctl load ~/Library/LaunchAgents/com.openjarvis.plist
+cp deploy/launchd/com.stray.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.stray.plist
 ```
 
 The service starts immediately (due to `RunAtLoad`) and will automatically restart at each login.
@@ -29,7 +29,7 @@ The service starts immediately (due to `RunAtLoad`) and will automatically resta
     the right default for a personal device, and no API key is needed. To
     expose it on your LAN, change the host to `0.0.0.0` **and** uncomment the
     `EnvironmentVariables` block to set `OPENJARVIS_API_KEY`
-    (`ultron auth generate-key`); an unauthenticated `0.0.0.0` server refuses
+    (`stray auth generate-key`); an unauthenticated `0.0.0.0` server refuses
     to start.
 
 Verify it is running:
@@ -38,7 +38,7 @@ Verify it is running:
 launchctl list | grep openjarvis
 ```
 
-You should see a line with the PID and the label `com.openjarvis`. A `0` in the status column indicates the service is running normally.
+You should see a line with the PID and the label `com.stray`. A `0` in the status column indicates the service is running normally.
 
 Confirm the server is responding:
 
@@ -48,7 +48,7 @@ curl http://localhost:8000/health
 
 ## Plist Reference
 
-The provided plist file at `deploy/launchd/com.openjarvis.plist`:
+The provided plist file at `deploy/launchd/com.stray.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -57,10 +57,10 @@ The provided plist file at `deploy/launchd/com.openjarvis.plist`:
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.openjarvis</string>
+    <string>com.stray</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/local/bin/ultron</string>
+        <string>/usr/local/bin/stray</string>
         <string>serve</string>
         <string>--host</string>
         <string>127.0.0.1</string>
@@ -90,8 +90,8 @@ The provided plist file at `deploy/launchd/com.openjarvis.plist`:
 
 | Key                  | Value                          | Description                                                                                          |
 |----------------------|--------------------------------|------------------------------------------------------------------------------------------------------|
-| `Label`              | `com.openjarvis`               | Unique identifier for the service. Used with `launchctl` commands to manage the service.             |
-| `ProgramArguments`   | `["/usr/local/bin/ultron", "serve", "--host", "127.0.0.1", "--port", "8000"]` | The command and arguments to execute. Binds loopback by default; see the note above to expose on the LAN with an API key. |
+| `Label`              | `com.stray`               | Unique identifier for the service. Used with `launchctl` commands to manage the service.             |
+| `ProgramArguments`   | `["/usr/local/bin/stray", "serve", "--host", "127.0.0.1", "--port", "8000"]` | The command and arguments to execute. Binds loopback by default; see the note above to expose on the LAN with an API key. |
 | `RunAtLoad`          | `true`                         | Start the service immediately when the plist is loaded (and on each login).                          |
 | `KeepAlive`          | `true`                         | Automatically restart the service if it exits for any reason. launchd monitors the process and relaunches it. |
 | `StandardOutPath`    | `/tmp/openjarvis.stdout.log`   | File where standard output is written. Contains server startup messages and access logs.             |
@@ -117,9 +117,9 @@ tail -f /tmp/openjarvis.stdout.log /tmp/openjarvis.stderr.log
 
     ```xml
     <key>StandardOutPath</key>
-    <string>/Users/yourname/.openjarvis/openjarvis.stdout.log</string>
+    <string>/Users/yourname/.stray/openjarvis.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/yourname/.openjarvis/openjarvis.stderr.log</string>
+    <string>/Users/yourname/.stray/openjarvis.stderr.log</string>
     ```
 
     After changing the plist, unload and reload the service for the changes to take effect.
@@ -130,10 +130,10 @@ tail -f /tmp/openjarvis.stdout.log /tmp/openjarvis.stderr.log
 
 ```bash
 # Load the service (starts it due to RunAtLoad)
-launchctl load ~/Library/LaunchAgents/com.openjarvis.plist
+launchctl load ~/Library/LaunchAgents/com.stray.plist
 
 # Unload the service (stops it and prevents it from starting at login)
-launchctl unload ~/Library/LaunchAgents/com.openjarvis.plist
+launchctl unload ~/Library/LaunchAgents/com.stray.plist
 ```
 
 ### Starting and Stopping
@@ -142,10 +142,10 @@ If the service is loaded but you want to manually stop or start it without unloa
 
 ```bash
 # Stop the service
-launchctl stop com.openjarvis
+launchctl stop com.stray
 
 # Start the service
-launchctl start com.openjarvis
+launchctl start com.stray
 ```
 
 !!! warning
@@ -164,7 +164,7 @@ The output columns are:
 |--------|----------------------------------------------------------------|
 | PID    | Process ID (or `-` if not running)                             |
 | Status | Last exit status (`0` = normal)                                |
-| Label  | The service label (`com.openjarvis`)                           |
+| Label  | The service label (`com.stray`)                           |
 
 ## Configuration Changes
 
@@ -175,7 +175,7 @@ Edit the `ProgramArguments` array in the plist. Each argument must be a separate
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/usr/local/bin/ultron</string>
+    <string>/usr/local/bin/stray</string>
     <string>serve</string>
     <string>--host</string>
     <string>127.0.0.1</string>
@@ -191,7 +191,7 @@ Add additional arguments to the array:
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/usr/local/bin/ultron</string>
+    <string>/usr/local/bin/stray</string>
     <string>serve</string>
     <string>--host</string>
     <string>0.0.0.0</string>
@@ -218,14 +218,14 @@ Add an `EnvironmentVariables` dictionary to the plist:
 </dict>
 ```
 
-### Using a Different `ultron` Binary Path
+### Using a Different `stray` Binary Path
 
-If `ultron` is installed in a virtual environment or a non-standard location, update the first element of `ProgramArguments`:
+If `stray` is installed in a virtual environment or a non-standard location, update the first element of `ProgramArguments`:
 
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/Users/yourname/.local/bin/ultron</string>
+    <string>/Users/yourname/.local/bin/stray</string>
     <string>serve</string>
     <string>--host</string>
     <string>0.0.0.0</string>
@@ -239,22 +239,22 @@ If `ultron` is installed in a virtual environment or a non-standard location, up
 After editing the plist file, unload and reload the service:
 
 ```bash
-launchctl unload ~/Library/LaunchAgents/com.openjarvis.plist
-launchctl load ~/Library/LaunchAgents/com.openjarvis.plist
+launchctl unload ~/Library/LaunchAgents/com.stray.plist
+launchctl load ~/Library/LaunchAgents/com.stray.plist
 ```
 
 ## System-Wide Installation
 
-The instructions above install the service as a **user agent** (runs only when you are logged in). To run Ultron as a system-wide daemon that starts at boot regardless of user login:
+The instructions above install the service as a **user agent** (runs only when you are logged in). To run Stray as a system-wide daemon that starts at boot regardless of user login:
 
 1. Copy the plist to `/Library/LaunchDaemons/` (requires `sudo`).
 2. Set the file ownership to `root:wheel`.
 3. Optionally add a `UserName` key to run as a specific user.
 
 ```bash
-sudo cp deploy/launchd/com.openjarvis.plist /Library/LaunchDaemons/
-sudo chown root:wheel /Library/LaunchDaemons/com.openjarvis.plist
-sudo launchctl load /Library/LaunchDaemons/com.openjarvis.plist
+sudo cp deploy/launchd/com.stray.plist /Library/LaunchDaemons/
+sudo chown root:wheel /Library/LaunchDaemons/com.stray.plist
+sudo launchctl load /Library/LaunchDaemons/com.stray.plist
 ```
 
 !!! note

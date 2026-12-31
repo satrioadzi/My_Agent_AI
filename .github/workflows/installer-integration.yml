@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'scripts/install/**'
-      - 'src/ultron/cli/**'
+      - 'src/stray/cli/**'
       - 'tests/install/**'
       - '.github/workflows/installer-integration.yml'
   schedule:
@@ -58,25 +58,25 @@ jobs:
       - name: Verify install state
         run: |
           su testuser -c '
-            test -d ~/.openjarvis/src
-            test -d ~/.openjarvis/.venv
-            test -f ~/.openjarvis/config.toml
-            test -f ~/.openjarvis/.state/install-state.json
-            test -L ~/.local/bin/ultron
+            test -d ~/.stray/src
+            test -d ~/.stray/.venv
+            test -f ~/.stray/config.toml
+            test -f ~/.stray/.state/install-state.json
+            test -L ~/.local/bin/stray
           '
 
-      - name: Verify ultron --version
-        run: su testuser -c '~/.local/bin/ultron --version'
+      - name: Verify stray --version
+        run: su testuser -c '~/.local/bin/stray --version'
 
-      - name: Verify ultron doctor exits 0
-        run: su testuser -c '~/.local/bin/ultron doctor'
+      - name: Verify stray doctor exits 0
+        run: su testuser -c '~/.local/bin/stray doctor'
 
       - name: Verify uninstall is clean
         run: |
           su testuser -c '
-            ~/.local/bin/ultron-uninstall --yes
-            test ! -d ~/.openjarvis
-            test ! -L ~/.local/bin/ultron
+            ~/.local/bin/stray-uninstall --yes
+            test ! -d ~/.stray
+            test ! -L ~/.local/bin/stray
           '
 
   macos:
@@ -102,19 +102,19 @@ jobs:
 
       - name: Verify install state
         run: |
-          test -d ~/.openjarvis/src
-          test -d ~/.openjarvis/.venv
-          test -f ~/.openjarvis/config.toml
-          test -L ~/.local/bin/ultron
+          test -d ~/.stray/src
+          test -d ~/.stray/.venv
+          test -f ~/.stray/config.toml
+          test -L ~/.local/bin/stray
 
-      - name: Verify ultron --version
-        run: ~/.local/bin/ultron --version
+      - name: Verify stray --version
+        run: ~/.local/bin/stray --version
 
-      - name: Verify ultron doctor exits 0
-        run: ~/.local/bin/ultron doctor
+      - name: Verify stray doctor exits 0
+        run: ~/.local/bin/stray doctor
 
       - name: Verify uninstall is clean
         run: |
-          ~/.local/bin/ultron-uninstall --yes
-          test ! -d ~/.openjarvis
-          test ! -L ~/.local/bin/ultron
+          ~/.local/bin/stray-uninstall --yes
+          test ! -d ~/.stray
+          test ! -L ~/.local/bin/stray

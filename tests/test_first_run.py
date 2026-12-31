@@ -7,8 +7,8 @@ import sys
 
 import pytest
 
-from ultron import first_run
-from ultron.server.ultron_brain import PROVIDERS
+from stray import first_run
+from stray.server.stray_brain import PROVIDERS
 
 # The real ones: the autouse fixture below replaces them with fakes in every test.
 REAL_CHECK_KEY = first_run.check_key
@@ -65,19 +65,19 @@ def test_every_choice_is_a_provider_the_brain_knows():
 
 def test_nvidia_setup():
     values, _ = run("1", "nvapi-test-key-123456", "", *OLLAMA_OK, "n", "")
-    assert values["ULTRON_PROVIDER"] == "nvidia"
+    assert values["STRAY_PROVIDER"] == "nvidia"
     assert values["NVIDIA_API_KEY"] == "nvapi-test-key-123456"
-    assert values["ULTRON_BRAIN_MODEL"] == ""  # empty = the provider's default
+    assert values["STRAY_BRAIN_MODEL"] == ""  # empty = the provider's default
 
 
 def test_ok_at_the_model_question_means_the_default(home):
     """Issue #302: "ok" after "[OK] The key works." was saved as the model name."""
     values, _ = run("1", "nvapi-test-key-123456", "ok", *OLLAMA_OK, "n", "")
-    assert values["ULTRON_BRAIN_MODEL"] == ""
+    assert values["STRAY_BRAIN_MODEL"] == ""
     # A saved "ok" is not offered again: Enter now gives the default.
-    first_run.write_keys({**values, "ULTRON_BRAIN_MODEL": "ok"})
+    first_run.write_keys({**values, "STRAY_BRAIN_MODEL": "ok"})
     again, _ = run("1", "", "", *OLLAMA_OK, "n", "", first_time=False)
-    assert again["ULTRON_BRAIN_MODEL"] == ""
+    assert again["STRAY_BRAIN_MODEL"] == ""
 
 
 def test_skip_at_the_first_question():
@@ -111,31 +111,31 @@ def test_custom_provider_asks_for_its_address():
         "n",
         "",
     )
-    assert values["ULTRON_PROVIDER"] == "custom"
-    assert values["ULTRON_API_BASE"] == "https://api.example.com/v1"
-    assert values["ULTRON_API_KEY"] == "sk-1"
-    assert values["ULTRON_BRAIN_MODEL"] == "m1"
+    assert values["STRAY_PROVIDER"] == "custom"
+    assert values["STRAY_API_BASE"] == "https://api.example.com/v1"
+    assert values["STRAY_API_KEY"] == "sk-1"
+    assert values["STRAY_BRAIN_MODEL"] == "m1"
 
 
 def test_local_only_clears_the_provider(home):
-    first_run.write_keys({"ULTRON_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
+    first_run.write_keys({"STRAY_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
     values, _ = run("10", *OLLAMA_OK, "n", "", first_time=False)
-    assert values["ULTRON_PROVIDER"] == ""
+    assert values["STRAY_PROVIDER"] == ""
     assert values["NVIDIA_API_KEY"] == "k"  # kept for later
 
 
 def test_rerun_keeps_current_values_on_enter(home):
-    first_run.write_keys({"ULTRON_PROVIDER": "gemini", "GEMINI_API_KEY": "g" * 20})
+    first_run.write_keys({"STRAY_PROVIDER": "gemini", "GEMINI_API_KEY": "g" * 20})
     values, ask = run("", "", "", *OLLAMA_OK, "n", "", first_time=False)
-    assert values["ULTRON_PROVIDER"] == "gemini"
+    assert values["STRAY_PROVIDER"] == "gemini"
     assert values["GEMINI_API_KEY"] == "g" * 20
     assert any("Enter keeps ...gggg" in q for q in ask.asked)
 
 
 def test_extras():
     values, _ = run("1", "", "", *OLLAMA_OK, "y", "Asha", "Pune", "", "", "", "", "")
-    assert values["ULTRON_CREATOR"] == "Asha"
-    assert values["ULTRON_HOME_CITY"] == "Pune"
+    assert values["STRAY_CREATOR"] == "Asha"
+    assert values["STRAY_HOME_CITY"] == "Pune"
 
 
 def test_declining_to_save():
@@ -148,7 +148,7 @@ def test_file_has_every_setting_and_keeps_unknown_ones(home):
     text = path.read_text(encoding="utf-8")
     for _, key_name, _ in PROVIDERS.values():
         assert f"\n{key_name}=" in text
-    assert "\nULTRON_PROVIDER=\n" in text
+    assert "\nSTRAY_PROVIDER=\n" in text
     values = first_run.read_keys(path)
     assert values.pop("NVIDIA_API_KEY") == "abc"
     assert values.pop("MY_OWN") == "x=1"
@@ -201,7 +201,7 @@ def test_saved_passwords_never_show_in_the_setup_window(home):
     telegram_token = "123456789:AAbbCCddEEffGGhhIIjj"
     first_run.write_keys(
         {
-            "ULTRON_PROVIDER": "nvidia",
+            "STRAY_PROVIDER": "nvidia",
             "NVIDIA_API_KEY": "nvapi-0000000000009876",
             "GMAIL_APP_PASSWORD": gmail_app_password,
             "TELEGRAM_BOT_TOKEN": telegram_token,
@@ -269,7 +269,7 @@ def test_found_ollama_is_saved_with_its_model():
     values, _ = run("10", *OLLAMA_OK, "n", "")
     assert values["OLLAMA_HOST"] == DEFAULT
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen3.5:2b"
-    assert values["ULTRON_VISION_MODEL"] == "qwen3.5:2b"  # it reads images too
+    assert values["STRAY_VISION_MODEL"] == "qwen3.5:2b"  # it reads images too
 
 
 def test_existing_model_without_vision_gets_a_screen_reader(monkeypatch):
@@ -281,7 +281,7 @@ def test_existing_model_without_vision_gets_a_screen_reader(monkeypatch):
     # use this Ollama, model 1 (coder), screen reader: d (download), yes download
     values, ask = run("10", "", "1", "d", "", "n", "")
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen2.5-coder:7b"
-    assert values["ULTRON_VISION_MODEL"] == "qwen3.5:2b"
+    assert values["STRAY_VISION_MODEL"] == "qwen3.5:2b"
     assert pulled == [(DEFAULT, "qwen3.5:2b")]
 
 
@@ -294,14 +294,14 @@ def test_ollama_on_another_port(monkeypatch):
 
 
 def test_ollama_on_another_pc_by_choice(monkeypatch):
-    """Ollama answers here, but the user points Ultron at another one."""
+    """Ollama answers here, but the user points Stray at another one."""
     lan = "http://192.168.1.20:11434"
     found = ollama({DEFAULT: [QWEN], lan: [CODER, QWEN]})
     monkeypatch.setattr(first_run, "ollama_list", found)
     values, _ = run("10", "n", "192.168.1.20", "1", "", "n", "")
     assert values["OLLAMA_HOST"] == lan
     assert values["OMNIROUTE_LOCAL_FALLBACK"] == "qwen2.5-coder:7b"
-    assert values["ULTRON_VISION_MODEL"] == "qwen3.5:2b"  # the vision one, by default
+    assert values["STRAY_VISION_MODEL"] == "qwen3.5:2b"  # the vision one, by default
 
 
 def test_no_ollama_can_be_skipped(monkeypatch):
@@ -319,7 +319,7 @@ def test_unreachable_address_can_be_saved_for_later(monkeypatch):
 def test_no_screen_reader_is_allowed(monkeypatch):
     monkeypatch.setattr(first_run, "ollama_list", ollama({DEFAULT: [CODER]}))
     values, _ = run("10", "", "1", "-", "n", "")
-    assert values["ULTRON_VISION_MODEL"] == ""
+    assert values["STRAY_VISION_MODEL"] == ""
 
 
 class FakeStream:
@@ -511,14 +511,14 @@ def test_omniroute_installed_by_npm_or_on_path(home, monkeypatch):
 
 
 def test_a_dash_clears_a_saved_value(home):
-    first_run.write_keys({"ULTRON_PROVIDER": "gemini", "GEMINI_API_KEY": "g" * 20})
+    first_run.write_keys({"STRAY_PROVIDER": "gemini", "GEMINI_API_KEY": "g" * 20})
     values, _ = run("", "-", "", *OLLAMA_OK, "n", "", first_time=False)
     assert values["GEMINI_API_KEY"] == ""
 
 
 def test_a_number_out_of_range_is_asked_again():
     values, ask = run("99", "1", "", "", *OLLAMA_OK, "n", "")
-    assert values["ULTRON_PROVIDER"] == "nvidia"
+    assert values["STRAY_PROVIDER"] == "nvidia"
     assert sum(q.startswith("Choose 1-10") for q in ask.asked) == 2
 
 
@@ -538,9 +538,9 @@ def test_a_refused_key_is_kept_when_not_typed_again(monkeypatch):
 def test_omniroute_choice_writes_its_model_once(home, monkeypatch, is_installed):
     monkeypatch.setattr(first_run, "omniroute_installed", lambda: is_installed)
     values, _ = run("9", *OLLAMA_OK, "n", "")
-    assert values["ULTRON_PROVIDER"] == ""
+    assert values["STRAY_PROVIDER"] == ""
     config = first_run.config_file()
-    assert 'default_model = "ultron-free"' in config.read_text(encoding="utf-8")
+    assert 'default_model = "stray-free"' in config.read_text(encoding="utf-8")
     config.write_text("# the user's own\n", encoding="utf-8")
     run("9", *OLLAMA_OK, "n", "")
     assert config.read_text(encoding="utf-8") == "# the user's own\n"  # kept
@@ -580,19 +580,19 @@ def test_ctrl_c_at_the_save_question_saves_nothing():
 
 def test_setup_answers_are_saved(home, monkeypatch):
     monkeypatch.setattr(
-        first_run, "run", lambda say, first_time: {"ULTRON_PROVIDER": "gemini"}
+        first_run, "run", lambda say, first_time: {"STRAY_PROVIDER": "gemini"}
     )
     said = []
     path = first_run.ensure(interactive=True, say=said.append)
-    assert first_run.read_keys(path)["ULTRON_PROVIDER"] == "gemini"
+    assert first_run.read_keys(path)["STRAY_PROVIDER"] == "gemini"
     assert said == [f"[OK] Saved {path}"]
 
 
 @pytest.mark.parametrize(
     ("platform", "hint"),
     [
-        ("win32", '.\\"Start Ultron.cmd" --setup'),
-        ("linux", "uv run python -m ultron.launcher --setup --no-start"),
+        ("win32", '.\\"Start Stray.cmd" --setup'),
+        ("linux", "uv run python -m stray.launcher --setup --no-start"),
     ],
 )
 def test_setup_hint_fits_the_system(monkeypatch, platform, hint):

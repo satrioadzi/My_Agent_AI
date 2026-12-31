@@ -43,7 +43,7 @@ def test_systemd_unit_binds_public_and_requires_env_file():
 
 
 def test_launchd_plist_binds_loopback():
-    text = _read("launchd/com.openjarvis.plist")
+    text = _read("launchd/com.stray.plist")
     # Personal-device default: loopback, not the network.
     assert "<string>127.0.0.1</string>" in text
     assert "<string>0.0.0.0</string>" not in text
@@ -60,7 +60,7 @@ def test_launchd_plist_binds_loopback():
     ],
 )
 def test_check_bind_safety(host, api_key, should_exit):
-    from ultron.server.auth_middleware import check_bind_safety
+    from stray.server.auth_middleware import check_bind_safety
 
     if should_exit:
         with pytest.raises(SystemExit):

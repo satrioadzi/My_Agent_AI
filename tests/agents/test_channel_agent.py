@@ -6,9 +6,9 @@ import time
 from typing import Any, Dict, List
 from unittest.mock import MagicMock
 
-from ultron.agents._stubs import AgentResult
-from ultron.agents.channel_agent import ChannelAgent, classify_query
-from ultron.channels._stubs import (
+from stray.agents._stubs import AgentResult
+from stray.agents.channel_agent import ChannelAgent, classify_query
+from stray.channels._stubs import (
     BaseChannel,
     ChannelHandler,
     ChannelMessage,

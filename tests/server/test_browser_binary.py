@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.server import browser_control as bc
+from stray.server import browser_control as bc
 
 
 def _install(tmp_path, monkeypatch, relative):
@@ -81,7 +81,7 @@ def test_each_engine_gets_its_own_profile_and_options(
     )
     monkeypatch.setitem(sys.modules, "playwright", SimpleNamespace(sync_api=api))
     monkeypatch.setitem(sys.modules, "playwright.sync_api", api)
-    monkeypatch.setattr(bc, "PROFILE_DIR", tmp_path / "ultron-edge-profile")
+    monkeypatch.setattr(bc, "PROFILE_DIR", tmp_path / "stray-edge-profile")
     binary = {"executable_path": "x"}
     if engine == "firefox":
         binary["channel"] = "moz-firefox"
@@ -93,12 +93,12 @@ def test_each_engine_gets_its_own_profile_and_options(
     getattr(playwright, other).launch_persistent_context.assert_not_called()
     call = getattr(playwright, engine).launch_persistent_context.call_args
     if engine == "firefox":
-        assert call.args == (str(tmp_path / "ultron-firefox-profile"),)
+        assert call.args == (str(tmp_path / "stray-firefox-profile"),)
         assert call.kwargs["args"] == (["--devtools"] if devtools else [])
         prefs = call.kwargs["firefox_user_prefs"]
         assert prefs["browser.safebrowsing.phishing.enabled"] is True
     else:
-        assert call.args == (str(tmp_path / "ultron-edge-profile"),)
+        assert call.args == (str(tmp_path / "stray-edge-profile"),)
         assert call.kwargs["chromium_sandbox"] is True
         assert ("--auto-open-devtools-for-tabs" in call.kwargs["args"]) is devtools
 

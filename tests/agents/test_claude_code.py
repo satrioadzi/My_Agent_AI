@@ -8,16 +8,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import ultron.agents  # noqa: F401 -- trigger registration
-from ultron.agents._stubs import AgentResult
-from ultron.agents.claude_code import (
+import stray.agents  # noqa: F401 -- trigger registration
+from stray.agents._stubs import AgentResult
+from stray.agents.claude_code import (
     _OUTPUT_END,
     _OUTPUT_START,
     _RUNNER_SRC,
     ClaudeCodeAgent,
 )
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import AgentRegistry
+from stray.core.events import EventBus, EventType
+from stray.core.registry import AgentRegistry
 
 # ---------------------------------------------------------------------------
 # Helpers

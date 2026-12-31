@@ -43,11 +43,11 @@ export class ErrorBoundary extends Component<Props, State> {
             {this.state.error ? (
               <ErrorReportPanel
                 report={{
-                  message: 'The Ultron window hit an unexpected error.',
+                  message: 'The Stray window hit an unexpected error.',
                   error: `${this.state.error.name}: ${this.state.error.message}${
                     this.state.error.stack ? `\n${this.state.error.stack}` : ''
                   }`,
-                  steps: ['Reload the window (Try again)', 'uv run ultron doctor'],
+                  steps: ['Reload the window (Try again)', 'uv run stray doctor'],
                 }}
               />
             ) : (

@@ -1,6 +1,6 @@
 """Live smoke test — full pipeline with real markdown files.
 
-NOT mocked. Uses the actual Ultron docs/ directory as an Obsidian-like vault.
+NOT mocked. Uses the actual Stray docs/ directory as an Obsidian-like vault.
 Exercises: ObsidianConnector → SyncEngine → KnowledgeStore → knowledge_search tool.
 """
 
@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from ultron.connectors.obsidian import ObsidianConnector
-from ultron.connectors.pipeline import IngestionPipeline
-from ultron.connectors.store import KnowledgeStore
-from ultron.connectors.sync_engine import SyncEngine
-from ultron.tools.knowledge_search import KnowledgeSearchTool
+from stray.connectors.obsidian import ObsidianConnector
+from stray.connectors.pipeline import IngestionPipeline
+from stray.connectors.store import KnowledgeStore
+from stray.connectors.sync_engine import SyncEngine
+from stray.tools.knowledge_search import KnowledgeSearchTool
 
-# Use the real Ultron docs directory
+# Use the real Stray docs directory
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 
 

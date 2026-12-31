@@ -15,7 +15,7 @@ def user_file(tmp_path: Path) -> Path:
 
 
 def test_user_read(user_file: Path):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     tool = UserProfileManageTool(user_path=user_file)
     result = tool.execute(action="read")
@@ -23,7 +23,7 @@ def test_user_read(user_file: Path):
 
 
 def test_user_add(user_file: Path):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     tool = UserProfileManageTool(user_path=user_file)
     result = tool.execute(action="add", entry="Role: Engineer")
@@ -32,7 +32,7 @@ def test_user_add(user_file: Path):
 
 
 def test_user_update(user_file: Path):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     tool = UserProfileManageTool(user_path=user_file)
     result = tool.execute(action="update", entry="Name: Alice", new_entry="Name: Bob")
@@ -62,7 +62,7 @@ def windows_encoding(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_text_outside_the_system_encoding_keeps_the_file(
     user_file: Path, windows_encoding: None, action: str, text: str
 ):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     tool = UserProfileManageTool(user_path=user_file)
     tool.execute(action="add", entry="an old fact")
@@ -80,7 +80,7 @@ def test_text_outside_the_system_encoding_keeps_the_file(
 
 
 def test_half_an_emoji_keeps_the_file(user_file: Path):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     before = user_file.read_text(encoding="utf-8").rstrip()
     result = UserProfileManageTool(user_path=user_file).execute(
@@ -93,7 +93,7 @@ def test_half_an_emoji_keeps_the_file(user_file: Path):
 @pytest.mark.parametrize("params", [{}, {"entry": ""}, {"entry": "  "}])
 @pytest.mark.parametrize("action", ["remove", "update"])
 def test_a_blank_entry_changes_nothing(user_file: Path, action: str, params: dict):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     before = user_file.read_bytes()
     result = UserProfileManageTool(user_path=user_file).execute(
@@ -106,7 +106,7 @@ def test_a_blank_entry_changes_nothing(user_file: Path, action: str, params: dic
 def test_a_file_from_an_older_version_is_kept_and_becomes_utf8(
     user_file: Path, windows_encoding: None
 ):
-    from ultron.tools.user_profile_manage import UserProfileManageTool
+    from stray.tools.user_profile_manage import UserProfileManageTool
 
     user_file.write_bytes("- Owns a caf\u00e9\n".encode("cp1252"))
     tool = UserProfileManageTool(user_path=user_file)

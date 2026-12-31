@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,10 @@ def _load_converter():
     spec = importlib.util.spec_from_file_location("pearl_model_converter", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    # Register before exec: dataclasses resolves string annotations (from
+    # `from __future__ import annotations`) via sys.modules[cls.__module__],
+    # which crashes with AttributeError when the module is absent.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 

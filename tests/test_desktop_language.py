@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-ultron_desktop = pytest.importorskip("ultron.ultron_desktop")
+stray_desktop = pytest.importorskip("stray.stray_desktop")
 
 
 @pytest.mark.parametrize(
@@ -18,21 +18,21 @@ ultron_desktop = pytest.importorskip("ultron.ultron_desktop")
 )
 def test_stt_language(monkeypatch, value, expected):
     if value is None:
-        monkeypatch.delenv("ULTRON_STT_LANGUAGE", raising=False)
+        monkeypatch.delenv("STRAY_STT_LANGUAGE", raising=False)
     else:
-        monkeypatch.setenv("ULTRON_STT_LANGUAGE", value)
-    assert ultron_desktop._stt_language() == expected
+        monkeypatch.setenv("STRAY_STT_LANGUAGE", value)
+    assert stray_desktop._stt_language() == expected
 
 
 def test_system_prompt_without_reply_language(monkeypatch):
-    monkeypatch.delenv("ULTRON_REPLY_LANGUAGE", raising=False)
-    assert ultron_desktop.Brain.system_prompt() == ultron_desktop.Brain.SYSTEM
+    monkeypatch.delenv("STRAY_REPLY_LANGUAGE", raising=False)
+    assert stray_desktop.Brain.system_prompt() == stray_desktop.Brain.SYSTEM
 
 
 def test_system_prompt_with_reply_language(monkeypatch):
-    monkeypatch.setenv("ULTRON_REPLY_LANGUAGE", "Brazilian Portuguese")
-    prompt = ultron_desktop.Brain.system_prompt()
-    assert prompt.startswith(ultron_desktop.Brain.SYSTEM)
+    monkeypatch.setenv("STRAY_REPLY_LANGUAGE", "Brazilian Portuguese")
+    prompt = stray_desktop.Brain.system_prompt()
+    assert prompt.startswith(stray_desktop.Brain.SYSTEM)
     expected_suffix = (
         "Always reply in Brazilian Portuguese, whatever language the request is in."
     )
@@ -51,7 +51,7 @@ def test_system_prompt_with_reply_language(monkeypatch):
     ],
 )
 def test_mouth_speaks_sentences_in_any_script(text, spoken):
-    mouth = ultron_desktop.Mouth.__new__(ultron_desktop.Mouth)  # no voice threads
-    mouth.q, mouth.gen = ultron_desktop.queue.Queue(), 0
+    mouth = stray_desktop.Mouth.__new__(stray_desktop.Mouth)  # no voice threads
+    mouth.q, mouth.gen = stray_desktop.queue.Queue(), 0
     mouth.say(text)
     assert (not mouth.q.empty()) == spoken

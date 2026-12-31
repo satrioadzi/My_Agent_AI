@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("uiautomation")
 
-from ultron.server import desktop_control  # noqa: E402
+from stray.server import desktop_control  # noqa: E402
 
 SHELL, FRAME = 11, 22
 CLASSES = {SHELL: "Windows.UI.Core.CoreWindow", FRAME: "ApplicationFrameWindow"}

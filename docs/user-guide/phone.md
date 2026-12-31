@@ -1,6 +1,6 @@
 # Phone web app
 
-Your PC serves a web app that turns a phone into a remote control for Ultron. Use it on
+Your PC serves a web app that turns a phone into a remote control for Stray. Use it on
 an iPhone, or on an Android phone without the [Android app](https://github.com/codeWithNitish01/OpenUltron/blob/main/android/README.md).
 The PC does the work: its models, tools, files and history stay there. When the PC is off
 or out of reach, the web app can't answer.
@@ -11,14 +11,14 @@ You need [Tailscale](https://tailscale.com/download) on the PC and on the phone,
 to the same account. It gives the PC a private `https://<pc>.<tailnet>.ts.net` address that
 only your own devices can open.
 
-1. On the PC, open Ultron, then **Settings**, **Phone**, and press **Pair my phone**.
+1. On the PC, open Stray, then **Settings**, **Phone**, and press **Pair my phone**.
 2. Open **iPhone, or no app: use the web app** and scan the code with the phone's camera.
    You can also open the link under it on the phone.
 3. Add the page to the Home Screen. On an iPhone use Safari's **Share** menu.
 4. An iPhone keeps the Home Screen app's storage apart from Safari's, so the app asks for
    the pairing key once more. Paste it and press **Save and connect**.
 
-If you run Ultron from source, build the web app once: `npm run build` in `frontend`.
+If you run Stray from source, build the web app once: `npm run build` in `frontend`.
 
 ## Use it
 
@@ -35,21 +35,21 @@ need the Android app.
 | | |
 |---|---|
 | Without the key | The app's own files: the page, scripts, icons, manifest and service worker |
-| With the key | `/v1/ultron/*`, `/v1/speech/*` and `/v1/chat/completions` |
+| With the key | `/v1/stray/*`, `/v1/speech/*` and `/v1/chat/completions` |
 | Never | The rest of the desktop API, and pairing another phone |
 
-- The key is made on the PC and kept in `~/.openjarvis/phone.key`. The phone sends it with
+- The key is made on the PC and kept in `~/.stray/phone.key`. The phone sends it with
   each request. In the setup link it follows the `#`, a part that browsers never send.
 - The web app keeps the key in the browser's storage and never gets your AI keys.
-- Anyone who has the key and is on your tailnet can ask Ultron to act on the PC. The usual
+- Anyone who has the key and is on your tailnet can ask Stray to act on the PC. The usual
   approvals still apply. If a phone is lost, press **Unpair all phones** on the PC.
 
 ## If something doesn't work
 
 | What you see | What to do |
 |---|---|
-| The page doesn't open | Switch Tailscale on, on both devices. In a terminal on the PC, `tailscale serve status` should list Ultron's port. |
+| The page doesn't open | Switch Tailscale on, on both devices. In a terminal on the PC, `tailscale serve status` should list Stray's port. |
 | "Not linked" | Paste the key again under **Settings**, **Your PC**. Unpairing makes a new key. |
-| "Your PC isn't answering" | Check that the PC is awake and Ultron is running. |
+| "Your PC isn't answering" | Check that the PC is awake and Stray is running. |
 | No microphone or camera | Allow it for the page in the browser's settings. |
 | An old version stays | Close the app and open it twice: the first start fetches the new one. |

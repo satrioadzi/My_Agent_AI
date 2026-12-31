@@ -6,12 +6,12 @@ from collections import Counter
 
 import pytest
 
-from ultron.agents import tool_resolver
-from ultron.connectors.store import KnowledgeStore
-from ultron.core.registry import ToolRegistry
-from ultron.core.types import ToolResult
-from ultron.tools import description_loader
-from ultron.tools._stubs import BaseTool, ToolSpec
+from stray.agents import tool_resolver
+from stray.connectors.store import KnowledgeStore
+from stray.core.registry import ToolRegistry
+from stray.core.types import ToolResult
+from stray.tools import description_loader
+from stray.tools._stubs import BaseTool, ToolSpec
 
 
 class _AlphaTool(BaseTool):
@@ -157,12 +157,12 @@ def test_configured_tools_normalize_lists_and_comma_separated_strings(
 def test_managed_file_tools_use_application_policy(
     tmp_path, monkeypatch, custom_spec, invalid_policy
 ):
-    from ultron.core.config import UltronConfig
-    from ultron.tools.file_read import FileReadTool
+    from stray.core.config import StrayConfig
+    from stray.tools.file_read import FileReadTool
 
-    cfg = UltronConfig()
+    cfg = StrayConfig()
     cfg.security.allowed_dirs = None if invalid_policy else [str(tmp_path / "allowed")]
-    monkeypatch.setattr("ultron.core.config.load_config", lambda: UltronConfig())
+    monkeypatch.setattr("stray.core.config.load_config", lambda: StrayConfig())
     ToolRegistry.register_value("file_read", FileReadTool)
     entry = (
         {"type": "function", "function": {"name": "file_read"}}

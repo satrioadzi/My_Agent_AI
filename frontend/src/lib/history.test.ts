@@ -12,7 +12,7 @@ it('shows no history when the server answers something else (#339)', async () =>
 
 it('uploads a long queue in parts the PC accepts, and keeps what failed', async () => {
   const line = (i: number) => ({ id: `q${i}`, ts: i, role: 'user', text: String(i) });
-  const kept = new Map([['ultron.phone', JSON.stringify({ key: 'k' })], ['ultron.phone.queue', JSON.stringify(Array.from({ length: 450 }, (_, i) => line(i)))]]);
+  const kept = new Map([['stray.phone', JSON.stringify({ key: 'k' })], ['stray.phone.queue', JSON.stringify(Array.from({ length: 450 }, (_, i) => line(i)))]]);
   const sizes: number[] = [];
   vi.stubGlobal('window', { location: { hash: '' } });
   vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 });

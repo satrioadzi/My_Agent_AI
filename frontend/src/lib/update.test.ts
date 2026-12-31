@@ -55,7 +55,7 @@ it('reads what is new as short plain text', () => {
 it('looks by itself every six hours, and asks again a day after "Later"', () => {
   const hour = 3600_000, now = Date.now();
   expect(checkIsDue()).toBe(true);
-  store.set('ultron.update.checked', String(now));
+  store.set('stray.update.checked', String(now));
   expect(checkIsDue(now + 5 * hour)).toBe(false);
   expect(checkIsDue(now + 7 * hour)).toBe(true);
   expect(checkIsDue(now - 900 * hour)).toBe(true); // the clock was wrong before
@@ -63,7 +63,7 @@ it('looks by itself every six hours, and asks again a day after "Later"', () => 
   expect(mayAsk('1.0.5', now + 23 * hour)).toBe(false);
   expect(mayAsk('1.0.5', now + 25 * hour)).toBe(true);
   expect(mayAsk('1.0.6', now + hour)).toBe(true);
-  store.set('ultron.update.later', '{broken');
+  store.set('stray.update.later', '{broken');
   expect(mayAsk('1.0.5')).toBe(true);
 });
 
@@ -76,6 +76,6 @@ it('a failed look is not remembered as done', async () => {
   expect(checkIsDue()).toBe(false);
   expect(lastFound(phone)?.version).toBe('1.0.5'); // after a restart too
   expect(lastFound({ version: '1.0.5-test' })).toBeNull(); // installed
-  store.set('ultron.update.found', '{broken');
+  store.set('stray.update.found', '{broken');
   expect(lastFound(phone)).toBeNull();
 });

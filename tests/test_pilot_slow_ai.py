@@ -10,8 +10,8 @@ from types import SimpleNamespace as NS
 import httpx
 import pytest
 
-from ultron.server import pilot_mode as pm
-from ultron.server import ultron_brain as b
+from stray.server import pilot_mode as pm
+from stray.server import stray_brain as b
 
 
 def text(s: str) -> str:
@@ -103,7 +103,7 @@ def test_the_last_model_is_waited_for(ai):
 
 
 def test_when_every_model_fails_the_reason_is_worded_for_the_user(ai, monkeypatch):
-    monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
+    monkeypatch.delenv("STRAY_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.lines["brain"] = [httpx.ConnectError("refused")]
     ai.lines[b.LOCAL_MODEL] = [httpx.ConnectError("no local")]
@@ -143,7 +143,7 @@ def test_a_rejected_key_is_not_worded_as_a_missing_offline_model(
     unreachable brain means. With a key the provider refused, that sentence sends
     the user to the wrong fix, so OmniRoute's own wording wins here.
     """
-    monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
+    monkeypatch.delenv("STRAY_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.status["brain"] = code
     ai.status[b.LOCAL_MODEL] = 404  # Ollama's "model not found"
@@ -159,7 +159,7 @@ def test_a_rejected_key_is_not_worded_as_a_missing_offline_model(
 def test_a_slow_offline_model_does_not_hide_the_providers_reason(
     ai, monkeypatch, code, expected
 ):
-    monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
+    monkeypatch.delenv("STRAY_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.status["brain"] = code
     ai.lines[b.LOCAL_MODEL] = [httpx.ReadTimeout("x")]
@@ -180,7 +180,7 @@ def test_a_wrong_google_key_is_called_a_wrong_key(monkeypatch):
         return client.stream(method, url, **kw)
 
     monkeypatch.setattr(httpx, "stream", stream)
-    monkeypatch.setenv("ULTRON_PROVIDER", "gemini")
+    monkeypatch.setenv("STRAY_PROVIDER", "gemini")
     headers = {"Authorization": "Bearer k"}
     monkeypatch.setattr(b, "_endpoint", lambda m: ("https://ai.test/v1", headers, m))
     with pytest.raises(b._NoBrain, match="gemini didn't accept the key"):
@@ -189,7 +189,7 @@ def test_a_wrong_google_key_is_called_a_wrong_key(monkeypatch):
 
 def test_an_unreachable_cloud_keeps_the_missing_model_message(ai, monkeypatch):
     """An offline setup: nothing was ever reachable, so the un-pulled model is it."""
-    monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
+    monkeypatch.delenv("STRAY_PROVIDER", raising=False)
     ai.lines["own"] = [httpx.ReadTimeout("x")]
     ai.lines["brain"] = [httpx.ConnectError("refused")]
     ai.status[b.LOCAL_MODEL] = 404

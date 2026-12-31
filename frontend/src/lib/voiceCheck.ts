@@ -1,12 +1,12 @@
 /**
- * "Is the owner talking?" for one utterance of the Ultron window.
+ * "Is the owner talking?" for one utterance of the Stray window.
  *
  * The browser ears and the local Whisper ears both cut the sentence out of the ring
- * buffer of raw mic audio, and POST it as raw 16-bit mono PCM to /v1/ultron/voice/check, which answers { owner, score, too_short? }.
+ * buffer of raw mic audio, and POST it as raw 16-bit mono PCM to /v1/stray/voice/check, which answers { owner, score, too_short? }.
  *
  * The server decides about short clips too: normally they pass (they can't be
  * judged), but while a send/post/PC action waits for a yes they don't (#81).
- * A broken check fails open: it must never make Ultron deaf.
+ * A broken check fails open: it must never make Stray deaf.
  */
 import { authHeaders } from './api';
 import { conversation } from './chats';
@@ -22,7 +22,7 @@ const CHECK_TIMEOUT_MS = 2000;
 /** Server voice check of raw 16-bit mono PCM at `rate` Hz. */
 export async function checkOwnerPcm(pcm: Int16Array<ArrayBuffer>, rate: number): Promise<Verdict> {
   try {
-    const r = await fetch(`${hub()}/v1/ultron/voice/check?rate=${rate}&conv=${conversation()}`, {
+    const r = await fetch(`${hub()}/v1/stray/voice/check?rate=${rate}&conv=${conversation()}`, {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/octet-stream' }),
       body: pcm,
@@ -32,10 +32,10 @@ export async function checkOwnerPcm(pcm: Int16Array<ArrayBuffer>, rate: number):
     // like no audio, so it still can't answer a pending yes (#81).
     if (!r.ok && pcm.length) return checkNoAudio();
     const d = await r.json();
-    console.info('[ultron] voice check', d.score);
+    console.info('[stray] voice check', d.score);
     return { owner: d.owner !== false, short: d.too_short === true };
   } catch (e) {
-    console.warn('[ultron] voice check failed:', e);
+    console.warn('[stray] voice check failed:', e);
     return OWNER;
   }
 }
@@ -47,7 +47,7 @@ export const checkNoAudio = (): Promise<Verdict> => checkOwnerPcm(new Int16Array
 /** What the window shows for an utterance it didn't act on. */
 export function ignoredNote(said: string, v: Verdict): string {
   return v.short
-    ? `Didn't act on “${said}”: too short to tell it's you. Say a bit more, like “yes, please, Ultron” or “no, cancel that”, or type it.`
+    ? `Didn't act on “${said}”: too short to tell it's you. Say a bit more, like “yes, please, Stray” or “no, cancel that”, or type it.`
     : `Ignored “${said}” (not your voice).`;
 }
 

@@ -12,10 +12,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from tests.channels.channel_test_helpers import make_common_channel_tests
-from ultron.channels._stubs import ChannelStatus
-from ultron.channels.discord_channel import DiscordChannel
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import ChannelRegistry
+from stray.channels._stubs import ChannelStatus
+from stray.channels.discord_channel import DiscordChannel
+from stray.core.events import EventBus, EventType
+from stray.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -257,7 +257,7 @@ class TestDisconnectStopsRealListener:
         with (
             patch.dict(sys.modules, {"discord": discord}),
             patch(
-                "ultron.channels.discord_channel.asyncio.new_event_loop",
+                "stray.channels.discord_channel.asyncio.new_event_loop",
                 side_effect=make_event_loop,
             ),
         ):
@@ -336,7 +336,7 @@ class TestDisconnectStopsRealListener:
         with (
             patch.dict(sys.modules, {"discord": discord}),
             patch(
-                "ultron.channels.discord_channel.asyncio.new_event_loop",
+                "stray.channels.discord_channel.asyncio.new_event_loop",
                 side_effect=make_event_loop,
             ),
         ):
@@ -379,22 +379,22 @@ class TestDisconnectStopsRealListener:
 
 class TestWireChannelEndToEnd:
     """Regression for #515/#516 — the full inbound→reply path through
-    UltronSystem.wire_channel must call the real Discord REST API with the
+    StraySystem.wire_channel must call the real Discord REST API with the
     numeric channel id (not "discord") and a message_reference equal to the
     inbound message id (not the channel id).
     """
 
     def test_reply_hits_real_channel_id_and_message_reference(self, tmp_path):
-        from ultron.channels._stubs import ChannelMessage
-        from ultron.core.config import UltronConfig
-        from ultron.core.events import EventBus
-        from ultron.system import UltronSystem
+        from stray.channels._stubs import ChannelMessage
+        from stray.core.config import StrayConfig
+        from stray.core.events import EventBus
+        from stray.system import StraySystem
 
-        config = UltronConfig()
+        config = StrayConfig()
         config.sessions.db_path = str(tmp_path / "sessions.db")
         from unittest.mock import MagicMock as _MM
 
-        system = UltronSystem(
+        system = StraySystem(
             config=config,
             bus=EventBus(record_history=False),
             engine=_MM(),

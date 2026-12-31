@@ -1,11 +1,11 @@
-"""Ultron closes apps on Linux by the names it opens them by, and never the desktop."""
+"""Stray closes apps on Linux by the names it opens them by, and never the desktop."""
 
 import sys
 from types import SimpleNamespace
 
 import pytest
 
-from ultron.server import pc_control
+from stray.server import pc_control
 
 pytestmark = pytest.mark.skipif(
     sys.platform == "win32", reason="Linux paths need a POSIX system"
@@ -88,7 +88,7 @@ def test_finds_the_users_own_running_app(linux, said, exe):
     + DESKTOP
     + RUNNERS,
 )
-def test_never_closes_the_desktop_or_ultron_itself(linux, said):
+def test_never_closes_the_desktop_or_stray_itself(linux, said):
     assert _found(said) == []
 
 

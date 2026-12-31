@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from ultron.core.types import TelemetryRecord
-from ultron.telemetry.aggregator import TelemetryAggregator
-from ultron.telemetry.store import TelemetryStore
+from stray.core.types import TelemetryRecord
+from stray.telemetry.aggregator import TelemetryAggregator
+from stray.telemetry.store import TelemetryStore
 
 
 class TestTokensPerJouleStorage:

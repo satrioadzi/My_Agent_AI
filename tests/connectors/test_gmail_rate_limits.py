@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from tests.clock_fakes import own_clock
-from ultron.connectors import gmail
+from stray.connectors import gmail
 
 
 def _response(status, reason=None):

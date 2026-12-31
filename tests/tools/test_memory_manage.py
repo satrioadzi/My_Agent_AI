@@ -15,7 +15,7 @@ def memory_file(tmp_path: Path) -> Path:
 
 
 def test_memory_read(memory_file: Path):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     tool = MemoryManageTool(memory_path=memory_file)
     result = tool.execute(action="read")
@@ -23,7 +23,7 @@ def test_memory_read(memory_file: Path):
 
 
 def test_memory_add(memory_file: Path):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     tool = MemoryManageTool(memory_path=memory_file)
     result = tool.execute(action="add", entry="User works at Acme Corp")
@@ -32,7 +32,7 @@ def test_memory_add(memory_file: Path):
 
 
 def test_memory_remove(memory_file: Path):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     tool = MemoryManageTool(memory_path=memory_file)
     tool.execute(action="add", entry="temporary fact")
@@ -42,7 +42,7 @@ def test_memory_remove(memory_file: Path):
 
 
 def test_memory_create_if_missing(tmp_path: Path):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     path = tmp_path / "MEMORY.md"
     tool = MemoryManageTool(memory_path=path)
@@ -73,7 +73,7 @@ def windows_encoding(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_text_outside_the_system_encoding_keeps_the_file(
     memory_file: Path, windows_encoding: None, action: str, text: str
 ):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     tool = MemoryManageTool(memory_path=memory_file)
     tool.execute(action="add", entry="an old fact")
@@ -91,7 +91,7 @@ def test_text_outside_the_system_encoding_keeps_the_file(
 
 
 def test_half_an_emoji_keeps_the_file(memory_file: Path):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     before = memory_file.read_text(encoding="utf-8").rstrip()
     result = MemoryManageTool(memory_path=memory_file).execute(
@@ -104,7 +104,7 @@ def test_half_an_emoji_keeps_the_file(memory_file: Path):
 @pytest.mark.parametrize("params", [{}, {"entry": ""}, {"entry": "  "}])
 @pytest.mark.parametrize("action", ["remove", "update"])
 def test_a_blank_entry_changes_nothing(memory_file: Path, action: str, params: dict):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     before = memory_file.read_bytes()
     result = MemoryManageTool(memory_path=memory_file).execute(
@@ -117,7 +117,7 @@ def test_a_blank_entry_changes_nothing(memory_file: Path, action: str, params: d
 def test_a_file_from_an_older_version_is_kept_and_becomes_utf8(
     memory_file: Path, windows_encoding: None
 ):
-    from ultron.tools.memory_manage import MemoryManageTool
+    from stray.tools.memory_manage import MemoryManageTool
 
     memory_file.write_bytes("- Owns a caf\u00e9\n".encode("cp1252"))
     tool = MemoryManageTool(memory_path=memory_file)

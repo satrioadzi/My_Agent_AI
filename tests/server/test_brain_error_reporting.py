@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from ultron.server import ultron_brain as b
+from stray.server import stray_brain as b
 
 
 @pytest.fixture(autouse=True)
@@ -17,8 +17,8 @@ def _reset_brain_state(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(b._BRAIN, "model", "")
     monkeypatch.setitem(b._BRAIN, "ms", 0)
     monkeypatch.delitem(b._BRAIN, "t", raising=False)
-    monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
-    monkeypatch.delenv("ULTRON_API_BASE", raising=False)
+    monkeypatch.delenv("STRAY_PROVIDER", raising=False)
+    monkeypatch.delenv("STRAY_API_BASE", raising=False)
 
 
 def _status_error(code: int, text: str) -> httpx.HTTPStatusError:
@@ -31,12 +31,12 @@ def _status_error(code: int, text: str) -> httpx.HTTPStatusError:
 def test_explain_auth_error_from_the_status(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("ULTRON_PROVIDER", "custom")
+    monkeypatch.setenv("STRAY_PROVIDER", "custom")
     detail = b._explain_brain_error(_status_error(401, "Unauthorized"))
     assert detail["cause"] == "setup"
     assert "didn't accept the key" in detail["message"]
     assert "cloud-keys.env" in detail["message"]
-    assert "uv run ultron doctor" in detail["steps"]
+    assert "uv run stray doctor" in detail["steps"]
     assert detail["provider"] == "custom"
 
 
@@ -56,7 +56,7 @@ def test_explain_not_found_error_names_the_configured_model(
     detail = b._explain_brain_error(_status_error(404, "Not Found"))
     assert detail["cause"] == "not-found"
     assert "some-model" in detail["message"]
-    assert "ULTRON_BRAIN_MODEL" in detail["message"]
+    assert "STRAY_BRAIN_MODEL" in detail["message"]
 
 
 def test_explain_overloaded_provider() -> None:
@@ -67,8 +67,8 @@ def test_explain_overloaded_provider() -> None:
 
 def test_explain_connection_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """The provider's name, never its address: the sentence is spoken."""
-    monkeypatch.setenv("ULTRON_PROVIDER", "custom")
-    monkeypatch.setenv("ULTRON_API_BASE", "https://user:hunter2@api.moonshot.ai/v1")
+    monkeypatch.setenv("STRAY_PROVIDER", "custom")
+    monkeypatch.setenv("STRAY_API_BASE", "https://user:hunter2@api.moonshot.ai/v1")
     detail = b._explain_brain_error(httpx.ConnectError("connect timeout"))
     assert detail["cause"] == "connection"
     assert "can't reach" in detail["message"]
@@ -86,10 +86,10 @@ def test_explain_bad_url_error() -> None:
 
 
 def test_explain_nobrain_keeps_its_message() -> None:
-    exc = b._NoBrain("No cloud brain: ULTRON_API_KEY is not set.")
+    exc = b._NoBrain("No cloud brain: STRAY_API_KEY is not set.")
     detail = b._explain_brain_error(exc)
     assert detail["cause"] == "no-brain"
-    assert detail["message"] == "No cloud brain: ULTRON_API_KEY is not set."
+    assert detail["message"] == "No cloud brain: STRAY_API_KEY is not set."
 
 
 _BEARER = {"Authorization": "Bearer"}
@@ -104,10 +104,10 @@ def test_setup_only_failures_are_not_reportable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Missing key, refused key, no OmniRoute AI, no offline model: setup fixes them."""
-    monkeypatch.setenv("ULTRON_PROVIDER", "custom")
+    monkeypatch.setenv("STRAY_PROVIDER", "custom")
     refused = _wrapped(_status_error(401, "Unauthorized"), _KEY)
     missing = _wrapped(httpx.ConnectError("x"), _BEARER)
-    monkeypatch.delenv("ULTRON_PROVIDER")
+    monkeypatch.delenv("STRAY_PROVIDER")
     fresh = _wrapped(_status_error(400, "unknown model"), {})
     down = _wrapped(httpx.ConnectError("refused"), {})
     for exc in (refused, missing, fresh, down, b._NoLocalModel("ollama pull x")):
@@ -117,7 +117,7 @@ def test_setup_only_failures_are_not_reportable(
 def test_timeouts_and_overload_keep_the_report_button(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("ULTRON_PROVIDER", "custom")
+    monkeypatch.setenv("STRAY_PROVIDER", "custom")
     for exc in (
         _wrapped(_status_error(503, "busy"), _KEY),
         _wrapped(_status_error(400, "bad request"), _KEY),
@@ -126,7 +126,7 @@ def test_timeouts_and_overload_keep_the_report_button(
         b._NoBrain("offline model can't answer"),
     ):
         assert b._explain_brain_error(exc)["cause"] == "no-brain"
-    monkeypatch.delenv("ULTRON_PROVIDER")
+    monkeypatch.delenv("STRAY_PROVIDER")
     slow = _wrapped(httpx.ReadTimeout("slow"), {})
     assert b._explain_brain_error(slow)["cause"] == "no-brain"
 
@@ -151,17 +151,17 @@ def test_an_unexpected_error_is_not_shown_or_spoken() -> None:
 def test_diagnostics_endpoint_reports_local_and_cloud_config(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("ULTRON_PROVIDER", "custom")
-    monkeypatch.setenv("ULTRON_API_BASE", "https://example.invalid/v1")
-    monkeypatch.setenv("ULTRON_API_KEY", "sk-test-1234567890")
+    monkeypatch.setenv("STRAY_PROVIDER", "custom")
+    monkeypatch.setenv("STRAY_API_BASE", "https://example.invalid/v1")
+    monkeypatch.setenv("STRAY_API_KEY", "sk-test-1234567890")
     monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:11434")
     monkeypatch.setattr(b, "LOCAL_MODEL", "qwen3:4b")
     monkeypatch.setattr(b, "LOCAL_URL", "http://127.0.0.1:11434")
 
     app = FastAPI()
-    app.include_router(b.ultron_router)
+    app.include_router(b.stray_router)
     client = TestClient(app)
-    r = client.get("/v1/ultron/diagnostics")
+    r = client.get("/v1/stray/diagnostics")
     assert r.status_code == 200
     data = r.json()
     assert data["provider"] == "custom"
@@ -177,17 +177,17 @@ def test_diagnostics_endpoint_reports_local_and_cloud_config(
 def test_reply_stream_error_frame_carries_detail(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("ULTRON_PROVIDER", "custom")
+    monkeypatch.setenv("STRAY_PROVIDER", "custom")
 
     def boom(*_args, **_kwargs):
         raise _status_error(401, "Unauthorized: invalid api key")
 
     monkeypatch.setattr(b, "reply_events", boom)
     app = FastAPI()
-    app.include_router(b.ultron_router)
+    app.include_router(b.stray_router)
     client = TestClient(app)
     r = client.post(
-        "/v1/ultron/reply/stream",
+        "/v1/stray/reply/stream",
         json={
             "conversation_id": "t-err",
             "messages": [{"role": "user", "content": "hello"}],
@@ -210,10 +210,10 @@ def test_reply_stream_error_frame_carries_detail(
 
 def test_the_old_window_route_is_gone() -> None:
     """Item 1: any site could open the window through a plain GET; the reader is
-    already in Ultron, so the route and its link are not needed."""
+    already in Stray, so the route and its link are not needed."""
     app = FastAPI()
-    app.include_router(b.ultron_router)
+    app.include_router(b.stray_router)
     client = TestClient(app)
-    assert client.get("/v1/ultron/ui").status_code == 404
+    assert client.get("/v1/stray/ui").status_code == 404
     assert not hasattr(b, "_ui_url")
-    assert "v1/ultron/ui" not in client.get("/openapi.json").text
+    assert "v1/stray/ui" not in client.get("/openapi.json").text

@@ -10,13 +10,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ultron.connectors._stubs import Document
-from ultron.core.registry import ConnectorRegistry
+from stray.connectors._stubs import Document
+from stray.core.registry import ConnectorRegistry
 
 
 def test_news_rss_registered():
     """NewsRSSConnector is discoverable via ConnectorRegistry."""
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     ConnectorRegistry.register_value("news_rss", NewsRSSConnector)
     assert ConnectorRegistry.contains("news_rss")
@@ -71,7 +71,7 @@ def connector(tmp_path):
     """NewsRSSConnector with fake config file."""
     import json
 
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     config_path = tmp_path / "news_rss.json"
     config_path.write_text(
@@ -92,14 +92,14 @@ def test_is_connected(connector):
 
 
 def test_is_connected_no_file(tmp_path):
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     c = NewsRSSConnector(config_path=str(tmp_path / "missing.json"))
     assert c.is_connected() is False
 
 
 def test_is_connected_empty_feeds(tmp_path):
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     config_path = tmp_path / "news_rss.json"
     config_path.write_text('{"feeds": []}', encoding="utf-8")
@@ -110,7 +110,7 @@ def test_is_connected_empty_feeds(tmp_path):
 def test_sync_rss_feed(connector):
     """Sync parses RSS XML and returns Documents."""
     with patch(
-        "ultron.connectors.news_rss._fetch_feed",
+        "stray.connectors.news_rss._fetch_feed",
         return_value=_SAMPLE_RSS,
     ):
         docs = list(connector.sync())
@@ -131,7 +131,7 @@ def test_sync_atom_feed(tmp_path):
     """Sync parses Atom XML and returns Documents."""
     import json
 
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     config_path = tmp_path / "news_rss.json"
     config_path.write_text(
@@ -147,7 +147,7 @@ def test_sync_atom_feed(tmp_path):
     c = NewsRSSConnector(config_path=str(config_path))
 
     with patch(
-        "ultron.connectors.news_rss._fetch_feed",
+        "stray.connectors.news_rss._fetch_feed",
         return_value=_SAMPLE_ATOM,
     ):
         docs = list(c.sync())
@@ -160,7 +160,7 @@ def test_sync_atom_feed(tmp_path):
 def test_sync_filters_by_since(connector):
     """Items older than `since` are excluded when date is parseable."""
     with patch(
-        "ultron.connectors.news_rss._fetch_feed",
+        "stray.connectors.news_rss._fetch_feed",
         return_value=_SAMPLE_RSS,
     ):
         # Only items after April 1 12:00 should come through
@@ -181,7 +181,7 @@ def test_sync_filters_by_since(connector):
 def test_sync_accepts_since_with_a_time_zone(connector, since):
     """SyncEngine passes the time of the last sync in UTC, with its offset."""
     with patch(
-        "ultron.connectors.news_rss._fetch_feed",
+        "stray.connectors.news_rss._fetch_feed",
         return_value=_SAMPLE_RSS,
     ):
         docs = list(connector.sync(since=since))
@@ -192,7 +192,7 @@ def test_sync_accepts_since_with_a_time_zone(connector, since):
 def test_sync_compares_the_moment_an_item_was_published(connector):
     """10:00 in New York is 14:00 UTC, so it is newer than 11:00 UTC."""
     feed = _SAMPLE_RSS.replace("10:00:00 GMT", "10:00:00 -0400")
-    with patch("ultron.connectors.news_rss._fetch_feed", return_value=feed):
+    with patch("stray.connectors.news_rss._fetch_feed", return_value=feed):
         docs = list(connector.sync(since=datetime(2026, 4, 1, 11, 0)))
 
     assert docs[0].title == "Article One"
@@ -202,7 +202,7 @@ def test_sync_skips_a_feed_that_is_not_xml(tmp_path, caplog):
     """A feed that now serves a web page doesn't take the other feeds down."""
     import json
 
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     config_path = tmp_path / "news_rss.json"
     config_path.write_text(
@@ -219,7 +219,7 @@ def test_sync_skips_a_feed_that_is_not_xml(tmp_path, caplog):
     c = NewsRSSConnector(config_path=str(config_path))
 
     with patch(
-        "ultron.connectors.news_rss._fetch_feed",
+        "stray.connectors.news_rss._fetch_feed",
         side_effect=["<!DOCTYPE html><html><br></html>", _SAMPLE_RSS],
     ):
         docs = list(c.sync())
@@ -248,7 +248,7 @@ def test_sync_skips_a_feed_that_is_not_xml(tmp_path, caplog):
 )
 def test_sync_gives_items_with_the_same_title_their_own_id(connector, feed):
     """The store keeps one document per id, so a shared id loses an item."""
-    with patch("ultron.connectors.news_rss._fetch_feed", return_value=feed):
+    with patch("stray.connectors.news_rss._fetch_feed", return_value=feed):
         docs = list(connector.sync())
 
     assert len({d.doc_id for d in docs}) == 2
@@ -262,7 +262,7 @@ def test_sync_keeps_items_without_an_id_that_share_a_link(connector):
         "<item><title>v1.2</title><link>https://example.com/changelog</link></item>"
         "</channel></rss>"
     )
-    with patch("ultron.connectors.news_rss._fetch_feed", return_value=feed):
+    with patch("stray.connectors.news_rss._fetch_feed", return_value=feed):
         docs = list(connector.sync())
 
     assert len({d.doc_id for d in docs}) == 2
@@ -274,7 +274,7 @@ def test_disconnect(connector):
 
 
 def test_configure_rejects_private_network_feed(tmp_path):
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     connector = NewsRSSConnector(config_path=str(tmp_path / "feeds.json"))
     with pytest.raises(ValueError, match="not allowed"):
@@ -283,7 +283,7 @@ def test_configure_rejects_private_network_feed(tmp_path):
 
 
 def test_fetch_feed_rechecks_redirect_target():
-    from ultron.connectors.news_rss import _fetch_feed
+    from stray.connectors.news_rss import _fetch_feed
 
     redirect = MagicMock()
     redirect.status_code = 302
@@ -291,11 +291,11 @@ def test_fetch_feed_rechecks_redirect_target():
 
     with (
         patch(
-            "ultron.connectors.news_rss._validate_feed_url",
+            "stray.connectors.news_rss._validate_feed_url",
             side_effect=[MagicMock(), ValueError("RSS feed URL is not allowed")],
         ),
         patch(
-            "ultron.connectors.news_rss._request_feed",
+            "stray.connectors.news_rss._request_feed",
             return_value=redirect,
         ) as request_feed,
         pytest.raises(ValueError, match="not allowed"),
@@ -306,7 +306,7 @@ def test_fetch_feed_rechecks_redirect_target():
 
 
 def test_fetch_feed_pins_the_verified_address_against_dns_rebinding():
-    from ultron.connectors.news_rss import _fetch_feed
+    from stray.connectors.news_rss import _fetch_feed
 
     public_answer = [
         (
@@ -358,13 +358,13 @@ def test_fetch_feed_pins_the_verified_address_against_dns_rebinding():
             pass
 
     with (
-        patch("ultron.security.ssrf.check_ssrf", return_value=None),
+        patch("stray.security.ssrf.check_ssrf", return_value=None),
         patch(
-            "ultron.connectors.news_rss.socket.getaddrinfo",
+            "stray.connectors.news_rss.socket.getaddrinfo",
             side_effect=[public_answer, rebound_private_answer],
         ) as resolve,
         patch(
-            "ultron.connectors.news_rss._PinnedHTTPConnection",
+            "stray.connectors.news_rss._PinnedHTTPConnection",
             _Connection,
         ),
     ):
@@ -378,7 +378,7 @@ def test_fetch_feed_pins_the_verified_address_against_dns_rebinding():
 
 
 def test_fetch_feed_rejects_private_answer_after_initial_ssrf_check():
-    from ultron.connectors.news_rss import _fetch_feed
+    from stray.connectors.news_rss import _fetch_feed
 
     private_answer = [
         (
@@ -390,12 +390,12 @@ def test_fetch_feed_rejects_private_answer_after_initial_ssrf_check():
         )
     ]
     with (
-        patch("ultron.security.ssrf.check_ssrf", return_value=None),
+        patch("stray.security.ssrf.check_ssrf", return_value=None),
         patch(
-            "ultron.connectors.news_rss.socket.getaddrinfo",
+            "stray.connectors.news_rss.socket.getaddrinfo",
             return_value=private_answer,
         ),
-        patch("ultron.connectors.news_rss._PinnedHTTPConnection") as connection,
+        patch("stray.connectors.news_rss._PinnedHTTPConnection") as connection,
         pytest.raises(ValueError, match="non-public IP"),
     ):
         _fetch_feed("http://feeds.example/rss.xml")
@@ -404,7 +404,7 @@ def test_fetch_feed_rejects_private_answer_after_initial_ssrf_check():
 
 
 def test_https_connection_uses_url_hostname_for_tls_sni():
-    from ultron.connectors.news_rss import _PinnedHTTPSConnection
+    from stray.connectors.news_rss import _PinnedHTTPSConnection
 
     raw_socket = MagicMock()
     tls_socket = MagicMock()
@@ -412,7 +412,7 @@ def test_https_connection_uses_url_hostname_for_tls_sni():
     ssl_context.wrap_socket.return_value = tls_socket
 
     with patch(
-        "ultron.connectors.news_rss.socket.create_connection",
+        "stray.connectors.news_rss.socket.create_connection",
         return_value=raw_socket,
     ) as create_connection:
         connection = _PinnedHTTPSConnection(
@@ -437,14 +437,14 @@ def test_https_connection_uses_url_hostname_for_tls_sni():
 
 
 def test_configure_writes_private_atomic_config(tmp_path):
-    from ultron.connectors.news_rss import NewsRSSConnector
+    from stray.connectors.news_rss import NewsRSSConnector
 
     path = tmp_path / "feeds.json"
     connector = NewsRSSConnector(config_path=str(path))
     with (
-        patch("ultron.security.ssrf.check_ssrf", return_value=None),
+        patch("stray.security.ssrf.check_ssrf", return_value=None),
         patch(
-            "ultron.connectors.news_rss._resolve_host_addresses",
+            "stray.connectors.news_rss._resolve_host_addresses",
             return_value=("93.184.216.34",),
         ),
     ):

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.mcp.protocol import MCPRequest
-from ultron.mcp.server import MCPServer
-from ultron.tools.calculator import CalculatorTool
-from ultron.tools.think import ThinkTool
+from stray.mcp.protocol import MCPRequest
+from stray.mcp.server import MCPServer
+from stray.tools.calculator import CalculatorTool
+from stray.tools.think import ThinkTool
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ class TestServerTitle:
         resp = server.handle(req)
         server_info = resp.result["serverInfo"]
         assert "title" in server_info
-        assert server_info["title"] == "Ultron Tool Server"
+        assert server_info["title"] == "Stray Tool Server"
 
 
 class TestListChanged:
@@ -112,7 +112,7 @@ class TestAutoDiscovery:
 
 class TestStorageToolAnnotations:
     def test_memory_store_destructive(self):
-        from ultron.tools.storage_tools import MemoryStoreTool
+        from stray.tools.storage_tools import MemoryStoreTool
 
         server = MCPServer([MemoryStoreTool()])
         req = MCPRequest(method="tools/list", id=1)
@@ -122,7 +122,7 @@ class TestStorageToolAnnotations:
         assert tool["annotations"]["readOnlyHint"] is False
 
     def test_memory_retrieve_read_only(self):
-        from ultron.tools.storage_tools import MemoryRetrieveTool
+        from stray.tools.storage_tools import MemoryRetrieveTool
 
         server = MCPServer([MemoryRetrieveTool()])
         req = MCPRequest(method="tools/list", id=1)

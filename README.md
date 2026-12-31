@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/ultron-banner.png" alt="Open Ultron: the glowing red neural orb next to the word ULTRON" width="820">
+<img src="assets/stray-banner.png" alt="Stray: the glowing red neural orb next to the word STRAY" width="820">
 
 # Talk to your PC or your phone. It answers. Then it does the work.
 
 ### One free, open-source assistant for Windows and Android. Ask it anything out loud, or switch on **Pilot** and it uses the mouse or the touchscreen for you.
 
-> 🎉 **New: Ultron is on your phone.** Ultron for Android 1.0.12 is out as a test version. **[Download the APK and see what's new](https://github.com/codeWithNitish01/OpenUltron/releases/tag/android-v1.0.12-test)**
+> 🎉 **New: Stray is on your phone.** Stray for Android 1.0.12 is out as a test version. **[Download the APK and see what's new](https://github.com/codeWithNitish01/OpenUltron/releases/tag/android-v1.0.12-test)**
 
 ### 📖 Setup guides: [💻 PC guide](docs/getting-started/voice-assistant.md) · [📱 Android guide](docs/getting-started/android.md)
 
@@ -36,10 +36,10 @@
 
 | 💻 **PC (Windows 10/11)** | 📱 **Phone (Android)** |
 |---|---|
-| 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js 22.22+](https://nodejs.org) | 1. Download [`Ultron-1.0.12-test-arm64.apk`](https://github.com/codeWithNitish01/OpenUltron/releases/tag/android-v1.0.12-test) on your phone |
+| 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js 22.22+](https://nodejs.org) | 1. Download [`Stray-1.0.12-test-arm64.apk`](https://github.com/codeWithNitish01/OpenUltron/releases/tag/android-v1.0.12-test) on your phone |
 | 2. Clone the repo and [install it](#on-your-pc-windows) | 2. Open it and allow the install |
-| 3. Double-click **`Start Ultron.cmd`** | 3. Pick how it thinks: your PC, a free AI key, or Google Gemma on the phone itself |
-| 4. Say **"Ultron, what's the weather?"** | 4. Tap the orb and ask **"What's the weather in Pune?"** |
+| 3. Double-click **`Start Stray.cmd`** | 3. Pick how it thinks: your PC, a free AI key, or Google Gemma on the phone itself |
+| 4. Say **"Stray, what's the weather?"** | 4. Tap the orb and ask **"What's the weather in Pune?"** |
 
 📖 **Step by step, with help for common problems: [PC guide](docs/getting-started/voice-assistant.md) · [Android guide](docs/getting-started/android.md)**
 
@@ -51,11 +51,11 @@ You can use either one alone. If you have both, [link them](#pc-and-phone-togeth
 
 | 💻 **To your PC** | 📱 **To your phone** |
 |---|---|
-| 🌦️ *"Ultron, what's the weather, and when's my first meeting?"* | 🌦️ *"Will it rain tomorrow?"* |
-| ⏰ *"Ultron, remind me to call Mom at 7."* | ⏰ *"Remind me in 20 minutes to check the oven."* |
-| 👀 *"Ultron, what's on my screen?"* | 📷 Point the camera at a menu and tap **Translate** |
-| 📧 *"Ultron, any new mail from my boss?"* | 🅿️ *"Remember that I park on level 3."* Later: *"Where did I park?"* |
-| 🎵 *"Ultron, pause the music."* | 🔦 *"Turn on the flashlight."* *"Volume 40."* *"Next song."* |
+| 🌦️ *"Stray, what's the weather, and when's my first meeting?"* | 🌦️ *"Will it rain tomorrow?"* |
+| ⏰ *"Stray, remind me to call Mom at 7."* | ⏰ *"Remind me in 20 minutes to check the oven."* |
+| 👀 *"Stray, what's on my screen?"* | 📷 Point the camera at a menu and tap **Translate** |
+| 📧 *"Stray, any new mail from my boss?"* | 🅿️ *"Remember that I park on level 3."* Later: *"Where did I park?"* |
+| 🎵 *"Stray, pause the music."* | 🔦 *"Turn on the flashlight."* *"Volume 40."* *"Next song."* |
 | 🖱️ *"Pilot mode. Open YouTube and play lo-fi music."* | 🎯 Tap the crosshair: *"Open Clock and set an alarm for 7."* |
 | ✍️ *"Pilot mode. Post on X: I just taught my PC to listen to me."* It waits for your **"yes"** before it posts. | ✍️ *"Write Lovely photo under Asha's post."* It waits for your **Yes** before it posts. |
 
@@ -80,18 +80,18 @@ You can use either one alone. If you have both, [link them](#pc-and-phone-togeth
 | Works offline | ✅ with Ollama | ✅ with Google Gemma |
 | Free AI keys, or your own paid one | ✅ | ✅ |
 | Orb and humanoid looks, 7 colours | ✅ | ✅ |
-| Wake word "Ultron", hands-free | ✅ | ✅ while the app is open |
+| Wake word "Stray", hands-free | ✅ | ✅ while the app is open |
 | Voice ID: answers only your voice | ✅ | |
 | Calendar and Gmail | ✅ | Through your linked PC |
 
 ### 💻 On the PC
 
-- **Hands-free.** The "Ultron" wake word and speech-to-text run offline. Answers come back in a deep, metallic voice.
-- **Voice ID.** It learns your voice on your PC and ignores the ones it doesn't recognise, like the TV or a friend shouting "Ultron".
+- **Hands-free.** The "Stray" wake word and speech-to-text run offline. Answers come back in a deep, metallic voice.
+- **Voice ID.** It learns your voice on your PC and ignores the ones it doesn't recognise, like the TV or a friend shouting "Stray".
 - **Pilot.** It drives Windows apps and websites with its own red cursor, and reuses the windows and tabs you already have open. Press **Esc twice** or move the mouse to stop it.
 - **Instant commands.** Time, volume, media, brightness, lock and opening apps take about 0.1 s, with no AI call.
 - **Your day.** Reminders, a morning brief, Google Calendar, and Gmail that reads and drafts but never sends.
-- **Vision mode.** Show your webcam a meal or a product and ask about it. Hold up an open palm to make Ultron stop talking.
+- **Vision mode.** Show your webcam a meal or a product and ask about it. Hold up an open palm to make Stray stop talking.
 - **"What's on my screen?"** A model on your own PC looks and explains. The screenshot stays there.
 - **PC care.** System status, app usage, start-up apps, closing apps and clearing temporary files.
 - **Browser, files and clipboard.** It opens web pages, reads them, clicks and types in them, opens your files, and reads your clipboard when you ask.
@@ -100,7 +100,7 @@ You can use either one alone. If you have both, [link them](#pc-and-phone-togeth
 - **The looks.** A floating orb on your desktop and a full-screen HUD. Prefer a face? Say *"humanoid mode"*.
 
 <div align="center">
-<img src="assets/ultron-looks.png" alt="The Ultron HUD on the PC: the red neural orb on the left, the humanoid Sentinel hologram on the right" width="820">
+<img src="assets/stray-looks.png" alt="The Stray HUD on the PC: the red neural orb on the left, the humanoid Sentinel hologram on the right" width="820">
 </div>
 
 ### 📱 On the phone
@@ -118,7 +118,7 @@ You can use either one alone. If you have both, [link them](#pc-and-phone-togeth
 - **Keys stay safe.** They're encrypted with the Android Keystore and left out of backups.
 
 <div align="center">
-<img src="assets/android-screens.webp" alt="Ultron on Android: the humanoid look, a French menu translated by the camera, a remembered parking spot on a real Pixel 10, the free and paid AI keys, and linking to a PC" width="820">
+<img src="assets/android-screens.webp" alt="Stray on Android: the humanoid look, a French menu translated by the camera, a remembered parking spot on a real Pixel 10, the free and paid AI keys, and linking to a PC" width="820">
 </div>
 
 <sub>**This is a test version.** It has run on real Xiaomi, Honor, Samsung, Motorola and Pixel phones. Pilot and the newest fixes still need more of them: [tell us how it goes on yours](https://github.com/codeWithNitish01/OpenUltron/issues/150). There's no Play Store or iPhone version yet.</sub>
@@ -135,7 +135,7 @@ The link runs over [Tailscale](https://tailscale.com), so only your own devices 
 
 ## Pilot vs. OpenAI Skydive
 
-| | OpenAI Skydive | **Open Ultron** |
+| | OpenAI Skydive | **Stray** |
 |---|---|---|
 | Price | Paid ChatGPT Pro or Business Premium plan | **Free** |
 | Runs on | macOS and Windows | **Windows 10/11 and Android** |
@@ -147,7 +147,7 @@ The link runs over [Tailscale](https://tailscale.com), so only your own devices 
 | Stop it | Esc twice, or take the mouse | Esc twice, or move the mouse |
 | Ignores other voices | Not stated | **Yes** |
 
-<sub>Skydive details from [OpenAI's announcement](https://openai.com/index/meet-skydive/), checked December 17, 2026. We haven't raced them, so we don't claim Pilot is faster. Open Ultron is not affiliated with OpenAI.</sub>
+<sub>Skydive details from [OpenAI's announcement](https://openai.com/index/meet-skydive/), checked December 17, 2026. We haven't raced them, so we don't claim Pilot is faster. Stray is not affiliated with OpenAI.</sub>
 
 ---
 
@@ -159,23 +159,23 @@ You need **Windows 10/11**, [uv](https://docs.astral.sh/uv/getting-started/insta
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser
+cd Stray
+uv sync --extra desktop --extra voice --extra stray-desktop --extra browser
 cd frontend && npx -y npm@11.19.0 install && cd ..
 ```
 
-Grab a free key at **[build.nvidia.com](https://build.nvidia.com)** (starts with `nvapi-`) and set up the free model router in [steps 3 and 4](#3-free-nvidia-nemotron-api-key). Then double-click **`Start Ultron.cmd`** and try:
+Grab a free key at **[build.nvidia.com](https://build.nvidia.com)** (starts with `nvapi-`) and set up the free model router in [steps 3 and 4](#3-free-nvidia-nemotron-api-key). Then double-click **`Start Stray.cmd`** and try:
 
-> **"Ultron, what's the weather?"** … then **"Ultron, pilot mode. Open Calculator and add 12 and 30."**
+> **"Stray, what's the weather?"** … then **"Stray, pilot mode. Open Calculator and add 12 and 30."**
 
 Pilot can look at up to 20 screens per request. For longer jobs, tell it to continue.
 
 ### On your phone (Android)
 
-1. On the phone, download `Ultron-1.0.12-test-arm64.apk` from the [release page](https://github.com/codeWithNitish01/OpenUltron/releases/tag/android-v1.0.12-test), open it and allow the install. It's a test version, so Android will warn you that it isn't from the Play Store.
-2. Choose how Ultron should think: **Link my PC**, **AI key** (free from OpenRouter, NVIDIA or Google), or **On this phone** (Gemma, best with 6 GB of memory or more). You can add the others later.
+1. On the phone, download `Stray-1.0.12-test-arm64.apk` from the [release page](https://github.com/codeWithNitish01/OpenUltron/releases/tag/android-v1.0.12-test), open it and allow the install. It's a test version, so Android will warn you that it isn't from the Play Store.
+2. Choose how Stray should think: **Link my PC**, **AI key** (free from OpenRouter, NVIDIA or Google), or **On this phone** (Gemma, best with 6 GB of memory or more). You can add the others later.
 3. Tap the orb and talk, or type. The camera button is on the left.
-4. For Pilot, tap the crosshair and allow **Ultron Pilot** in Android's Accessibility settings. It switches itself off after 5 quiet minutes and when the phone locks.
+4. For Pilot, tap the crosshair and allow **Stray Pilot** in Android's Accessibility settings. It switches itself off after 5 quiet minutes and when the phone locks.
 
 The timers, alarms, flashlight and volume work before you add any key. Everything else, from Pilot to linking your PC, is in the **[Android setup guide](docs/getting-started/android.md)**.
 
@@ -191,7 +191,7 @@ The timers, alarms, flashlight and volume work before you add any key. Everythin
 - "What's on my screen" uses a **local** vision model; those screenshots never leave your PC.
 - Vision mode sends one webcam frame per question to a free cloud vision model. It's never saved.
 - When you ask about your mail, calendar or the web, that text goes to the model you chose, like any request.
-- Pilot's driver is a free cloud model by default; you can point `ULTRON_PILOT_MODEL` at another one. Pilot sends the AI the **names** of the buttons on screen. If an app draws its own interface and exposes no controls, Pilot reads visible words locally with OCR and includes them in the screen context. For an unnamed icon Windows does expose, Pilot can send one numbered screenshot to a free cloud vision model, never while a password field is showing, and Ultron doesn't log the picture. That model provider's own policy applies.
+- Pilot's driver is a free cloud model by default; you can point `STRAY_PILOT_MODEL` at another one. Pilot sends the AI the **names** of the buttons on screen. If an app draws its own interface and exposes no controls, Pilot reads visible words locally with OCR and includes them in the screen context. For an unnamed icon Windows does expose, Pilot can send one numbered screenshot to a free cloud vision model, never while a password field is showing, and Stray doesn't log the picture. That model provider's own policy applies.
 
 **On the phone**
 
@@ -211,7 +211,7 @@ Full write-up: [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md). Found a vulnera
 ## How it fits together
 
 ```
- you ──voice──▶ orb / HUD ──▶ Ultron server (127.0.0.1:8000)
+ you ──voice──▶ orb / HUD ──▶ Stray server (127.0.0.1:8000)
                                    │
                                    ├──▶ OmniRoute (127.0.0.1:20128) ──▶ NVIDIA Nemotron (free)
                                    │                                 └─▶ OpenRouter :free models
@@ -236,12 +236,12 @@ Full write-up: [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md). Found a vulnera
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
+cd Stray
+uv sync --extra desktop --extra voice --extra stray-desktop --extra browser --group desktop-native
 cd frontend && npx -y npm@11.19.0 install && cd ..
 ```
 
-Drop `--group desktop-native` if you do not have Rust installed. The voice assistant still works, but `ultron memory` (indexing and searching your documents) needs it. On Windows, Rust also needs the MSVC Build Tools.
+Drop `--group desktop-native` if you do not have Rust installed. The voice assistant still works, but `stray memory` (indexing and searching your documents) needs it. On Windows, Rust also needs the MSVC Build Tools.
 
 ## 2. Local LLM (Ollama)
 
@@ -258,9 +258,9 @@ Drop `--group desktop-native` if you do not have Rust installed. The voice assis
    ollama run qwen3.5:2b "Say hi in five words"
    ```
 
-Want a different local model? Pull it and set `OMNIROUTE_LOCAL_FALLBACK=<model>` (step 5). The same model is used for "what's on my screen" unless you set `ULTRON_VISION_MODEL`.
+Want a different local model? Pull it and set `OMNIROUTE_LOCAL_FALLBACK=<model>` (step 5). The same model is used for "what's on my screen" unless you set `STRAY_VISION_MODEL`.
 
-**Fully offline?** Skip steps 3–4. Ultron answers from Ollama whenever OmniRoute is unreachable. Expect slower replies (≈2–3 s to first word on a mid-range GPU vs. under 1 s on the cloud).
+**Fully offline?** Skip steps 3–4. Stray answers from Ollama whenever OmniRoute is unreachable. Expect slower replies (≈2–3 s to first word on a mid-range GPU vs. under 1 s on the cloud).
 
 ## 3. Free NVIDIA Nemotron API key
 
@@ -271,13 +271,13 @@ NVIDIA hosts Nemotron models for free (rate-limited) on its developer API.
 3. Click **Get API Key** (sometimes shown as *Generate API Key*) and copy the key. It starts with `nvapi-`.
 4. Keep it somewhere safe. You will paste it into OmniRoute in the next step, and optionally into `cloud-keys.env`.
 
-**Optional second provider: OpenRouter.** Sign in at [openrouter.ai](https://openrouter.ai), open **Keys** → **Create Key** (starts with `sk-or-`). Models whose name ends in `:free` cost nothing. Having two providers means one being rate-limited does not stop Ultron.
+**Optional second provider: OpenRouter.** Sign in at [openrouter.ai](https://openrouter.ai), open **Keys** → **Create Key** (starts with `sk-or-`). Models whose name ends in `:free` cost nothing. Having two providers means one being rate-limited does not stop Stray.
 
 > Free tiers change. If a model disappears, pick another free one in OmniRoute; no code changes needed.
 
 ## 4. OmniRoute (free model router)
 
-OmniRoute is a local OpenAI-compatible gateway. Ultron sends every chat to it, and it tries your free models in order, falling back automatically.
+OmniRoute is a local OpenAI-compatible gateway. Stray sends every chat to it, and it tries your free models in order, falling back automatically.
 
 1. Install and start it:
 
@@ -290,25 +290,25 @@ OmniRoute is a local OpenAI-compatible gateway. Ultron sends every chat to it, a
 
 2. Open the dashboard at **http://127.0.0.1:20128**.
 3. Under providers, add **NVIDIA** with your `nvapi-…` key, and **OpenRouter** with your `sk-or-…` key if you have one.
-4. Create a **combo** named exactly **`ultron-free`** and add models in this order:
+4. Create a **combo** named exactly **`stray-free`** and add models in this order:
    1. an NVIDIA Nemotron model (fast "lightning"/"nano" variants first, bigger ones second)
    2. one or two OpenRouter `:free` models
-5. Keep client API-key auth **off** for local use. Ultron calls OmniRoute from the same machine without a key.
+5. Keep client API-key auth **off** for local use. Stray calls OmniRoute from the same machine without a key.
 
 > **Keep OmniRoute's storage key stable.** OmniRoute encrypts saved provider keys. Put a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` (any long random string, e.g. `openssl rand -hex 32`). Without it, your saved keys become unreadable after a restart.
 
-Using a different combo name? Set `OMNIROUTE_MODELS=<name>`. Pilot uses a free NVIDIA model through OmniRoute by default; set `ULTRON_PILOT_MODEL` to pick another.
+Using a different combo name? Set `OMNIROUTE_MODELS=<name>`. Pilot uses a free NVIDIA model through OmniRoute by default; set `STRAY_PILOT_MODEL` to pick another.
 
 ### Or skip OmniRoute: use Gemini, OpenAI, Claude, GLM or any other AI directly
 
-Put two lines in your keys file (step 5) and Ultron talks to that provider itself:
+Put two lines in your keys file (step 5) and Stray talks to that provider itself:
 
 ```ini
-ULTRON_PROVIDER=gemini
+STRAY_PROVIDER=gemini
 GEMINI_API_KEY=your-key
 ```
 
-| `ULTRON_PROVIDER` | Key name | Default model |
+| `STRAY_PROVIDER` | Key name | Default model |
 |---|---|---|
 | `gemini` | `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey)) | `gemini-3.8-flash` |
 | `openai` | `OPENAI_API_KEY` | `gpt-6-luna` |
@@ -317,13 +317,13 @@ GEMINI_API_KEY=your-key
 | `deepseek` | `DEEPSEEK_API_KEY` | `deepseek-chat` |
 | `openrouter` | `OPENROUTER_API_KEY` | `nvidia/nemotron-3.5-lightning:free` |
 | `nvidia` | `NVIDIA_API_KEY` | `nvidia/nemotron-3.5-lightning-30b-a3b` |
-| `custom` | `ULTRON_API_KEY`, plus `ULTRON_API_BASE=https://…/v1` | set `ULTRON_BRAIN_MODEL` |
+| `custom` | `STRAY_API_KEY`, plus `STRAY_API_BASE=https://…/v1` | set `STRAY_BRAIN_MODEL` |
 
-`custom` covers any other OpenAI-compatible service (Groq, Mistral, Together, LM Studio and so on). `ULTRON_BRAIN_MODEL=<model>` picks another model from your provider. When `gemini-3.8-flash` is busy or over its limit, Ultron asks `gemini-3.5-flash-lite` with the same key. If the provider fails, Ultron falls back to your local Ollama model. One provider at a time: for automatic failover between several, use OmniRoute.
+`custom` covers any other OpenAI-compatible service (Groq, Mistral, Together, LM Studio and so on). `STRAY_BRAIN_MODEL=<model>` picks another model from your provider. When `gemini-3.8-flash` is busy or over its limit, Stray asks `gemini-3.5-flash-lite` with the same key. If the provider fails, Stray falls back to your local Ollama model. One provider at a time: for automatic failover between several, use OmniRoute.
 
 ## 5. Your keys file
 
-Create `~/.openjarvis/cloud-keys.env` (on Windows: `C:\Users\<you>\.openjarvis\cloud-keys.env`). The desktop app loads it at start and never logs the values. It lives outside the repo, so it can never be committed.
+Create `~/.stray/cloud-keys.env` (on Windows: `C:\Users\<you>\.stray\cloud-keys.env`). The desktop app loads it at start and never logs the values. It lives outside the repo, so it can never be committed.
 
 ```ini
 # Required for the cloud brain (also stored in OmniRoute)
@@ -331,7 +331,7 @@ NVIDIA_API_KEY=nvapi-xxxxxxxx
 OPENROUTER_API_KEY=sk-or-xxxxxxxx
 
 # Optional: your name. Swapped in on THIS PC only, never sent to a cloud model.
-ULTRON_CREATOR=YourName
+STRAY_CREATOR=YourName
 
 # Optional: Telegram bot (get a token from @BotFather)
 TELEGRAM_BOT_TOKEN=
@@ -344,23 +344,23 @@ GMAIL_APP_PASSWORD=
 GOOGLE_CALENDAR_ICS=
 
 # Optional tuning
-ULTRON_HOME_CITY=
+STRAY_HOME_CITY=
 OMNIROUTE_LOCAL_FALLBACK=qwen3.5:2b
 
 # Optional: talk to the orb in another language (example: Brazilian Portuguese)
-ULTRON_STT_LANGUAGE=pt
-ULTRON_REPLY_LANGUAGE=Brazilian Portuguese
-ULTRON_VOICE=pt-BR-AntonioNeural
-ULTRON_DESKTOP_STT=small
+STRAY_STT_LANGUAGE=pt
+STRAY_REPLY_LANGUAGE=Brazilian Portuguese
+STRAY_VOICE=pt-BR-AntonioNeural
+STRAY_DESKTOP_STT=small
 ```
 
-`ULTRON_STT_LANGUAGE` is the Whisper language code the orb listens for (default `en`). Use a multilingual Whisper model with it (`small` or `base`, not the default `base.en`). `ULTRON_REPLY_LANGUAGE` makes the orb always answer in that language, and `ULTRON_VOICE` picks a matching Edge neural voice. In the HUD, pick **Settings → Language you speak → Português (Brasil)**.
+`STRAY_STT_LANGUAGE` is the Whisper language code the orb listens for (default `en`). Use a multilingual Whisper model with it (`small` or `base`, not the default `base.en`). `STRAY_REPLY_LANGUAGE` makes the orb always answer in that language, and `STRAY_VOICE` picks a matching Edge neural voice. In the HUD, pick **Settings → Language you speak → Português (Brasil)**.
 
-Then set the model in `~/.openjarvis/config.toml`:
+Then set the model in `~/.stray/config.toml`:
 
 ```toml
 [intelligence]
-default_model = "ultron-free"
+default_model = "stray-free"
 ```
 
 ## 6. Run it
@@ -368,45 +368,45 @@ default_model = "ultron-free"
 **Windows (desktop app with the orb):**
 
 ```powershell
-.venv\Scripts\pythonw.exe -m ultron.ultron_desktop --open
+.venv\Scripts\pythonw.exe -m stray.stray_desktop --open
 ```
 
-or double-click **`Start Ultron.cmd`**. This starts OmniRoute and the Ultron server hidden, shows the tray icon and floating orb, and opens the HUD. Right-click the orb or tray icon for options (mute mic, private offline voice, quit).
+or double-click **`Start Stray.cmd`**. This starts OmniRoute and the Stray server hidden, shows the tray icon and floating orb, and opens the HUD. Right-click the orb or tray icon for options (mute mic, private offline voice, quit).
 
 **Linux (desktop app with the orb):**
 
 ```bash
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --python 3.11
-.venv/bin/python -m ultron.ultron_desktop --open
+uv sync --extra desktop --extra voice --extra stray-desktop --extra browser --python 3.11
+.venv/bin/python -m stray.stray_desktop --open
 ```
 
-Use Python 3.11 on Linux: the wake word's `tflite-runtime` has no Linux wheels for newer Pythons. The tray icon needs AppIndicator support (on Arch: `libayatana-appindicator`, on Ubuntu: `gir1.2-ayatanaappindicator3-0.1`) plus `uv pip install PyGObject`. Without it the app still runs, but the tray icon does not show on Wayland bars such as Waybar. Tk must be installed too (`tk` / `python3-tk`). Install `espeak-ng` for the private offline voice. The HUD opens in Edge, Chromium, Chrome or Brave if one is installed. Ultron's own browser uses the same ones, else Firefox. Pilot and floating the HUD are Windows-only for now, and the orb shows on a dark square because Tk on Linux has no see-through colour.
+Use Python 3.11 on Linux: the wake word's `tflite-runtime` has no Linux wheels for newer Pythons. The tray icon needs AppIndicator support (on Arch: `libayatana-appindicator`, on Ubuntu: `gir1.2-ayatanaappindicator3-0.1`) plus `uv pip install PyGObject`. Without it the app still runs, but the tray icon does not show on Wayland bars such as Waybar. Tk must be installed too (`tk` / `python3-tk`). Install `espeak-ng` for the private offline voice. The HUD opens in Edge, Chromium, Chrome or Brave if one is installed. Stray's own browser uses the same ones, else Firefox. Pilot and floating the HUD are Windows-only for now, and the orb shows on a dark square because Tk on Linux has no see-through colour.
 
 **Any OS (server + HUD in the browser):**
 
 ```bash
-uv run ultron gui
+uv run stray gui
 ```
 
-Then open **http://localhost:5173/ultron**.
+Then open **http://localhost:5173/stray**.
 
-**Talk to it:** say **"Ultron"**, then your question. Or click the core in the HUD. Say **"pilot mode"** (or press **PILOT** in the HUD) to let it drive.
+**Talk to it:** say **"Stray"**, then your question. Or click the core in the HUD. Say **"pilot mode"** (or press **PILOT** in the HUD) to let it drive.
 
 > Only one listener runs at a time. While the HUD's mic is on, the floating orb pauses itself so you are not answered twice. Turn the HUD mic off (or close it) and the orb resumes within ~8 seconds.
 
 ## More about the voice assistant
 
-- **Voice ID.** On first start Ultron asks you to read three short sentences and learns your voice. The voiceprint is a small file in `~/.openjarvis`, made by a local model, and never leaves your PC. Say "learn my voice" to redo it, or "forget my voice" to turn it off (both are also in Settings → Your voice).
-- **The neural orb.** The HUD's core is a live WebGL2 dust cloud: it ripples as you talk, folds tighter the harder Ultron thinks, spins two rings while a tool runs and pulses as it speaks. Open `/ultron?orbdemo` to tour every state; Settings → Core switches back to the classic sphere.
-- **Two looks.** Say *"Ultron, humanoid mode"* (or *"back to the orb"*), or pick it in Settings → Look. Your choice is remembered.
+- **Voice ID.** On first start Stray asks you to read three short sentences and learns your voice. The voiceprint is a small file in `~/.stray`, made by a local model, and never leaves your PC. Say "learn my voice" to redo it, or "forget my voice" to turn it off (both are also in Settings → Your voice).
+- **The neural orb.** The HUD's core is a live WebGL2 dust cloud: it ripples as you talk, folds tighter the harder Stray thinks, spins two rings while a tool runs and pulses as it speaks. Open `/stray?orbdemo` to tour every state; Settings → Core switches back to the classic sphere.
+- **Two looks.** Say *"Stray, humanoid mode"* (or *"back to the orb"*), or pick it in Settings → Look. Your choice is remembered.
 - **Safety.** Approval gates on side effects, an action log, CSRF + DNS-rebinding protection. Your name is swapped in on your PC after the reply comes back, never sent to the model.
-- **The whole OpenJarvis framework.** Agents, skills, presets, memory backends, evals and the learning loop are all still here via the `ultron` CLI:
+- **The whole OpenJarvis framework.** Agents, skills, presets, memory backends, evals and the learning loop are all still here via the `stray` CLI:
 
   ```bash
-  uv run ultron                     # chat in the terminal
-  uv run ultron init --preset deep-research --force
-  uv run ultron ask "Summarize this repo"
-  uv run ultron doctor              # check your setup
+  uv run stray                     # chat in the terminal
+  uv run stray init --preset deep-research --force
+  uv run stray ask "Summarize this repo"
+  uv run stray doctor              # check your setup
   ```
 
   Presets (`morning-digest-*`, `deep-research`, `code-assistant`, `scheduled-monitor`, `chat-simple`), skills, memory, agents and evals are documented in [`docs/`](docs/).
@@ -415,17 +415,17 @@ Then open **http://localhost:5173/ultron**.
 
 | Symptom | Fix |
 |---|---|
-| Orb doesn't react to "Ultron" | A HUD tab is listening (see the note above), or the wrong mic is picked. Check `~/.openjarvis/desktop.log` for `Listening on …` and `Wake check:` lines. |
+| Orb doesn't react to "Stray" | A HUD tab is listening (see the note above), or the wrong mic is picked. Check `~/.stray/desktop.log` for `Listening on …` and `Wake check:` lines. |
 | "Network error" opening the HUD | Vite listens on `localhost` (IPv6 on some PCs). Use `http://localhost:5173`, not `127.0.0.1`. |
 | Empty replies from Nemotron | Leave `OMNIROUTE_REASONING` unset (default `none`). Reasoning mode spends the whole reply on hidden thinking. |
 | Provider keys "expired" after restart | Set a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` and re-enter the keys once. |
 | `npm error Unsupported engine` | Your Node.js came with an older npm. Run `npx -y npm@11.19.0 install` in the `frontend` folder instead of `npm install`. |
 | Slow first local reply | Normal: the model loads into memory once (10–20 s), then stays warm. |
-| `ultron gui` won't start after an update | Close any open `ultron chat` window (it locks `ultron.exe`) and run `uv sync` again. |
-| Windows 11 Smart App Control blocks `ultron.exe` (`os error 4551`) | Ultron starts its server and HUD through `python.exe -m ultron.cli` to avoid spawning the unsigned `ultron.exe` launcher. If Windows still blocks a CLI command, run `.venv\Scripts\python.exe -m ultron.cli doctor` instead of `ultron doctor`. |
-| "Pilot mode needs desktop control" | Pilot runs on Windows only, and needs `ULTRON_DISABLE_DESKTOP_CONTROL` unset. |
+| `stray gui` won't start after an update | Close any open `stray chat` window (it locks `stray.exe`) and run `uv sync` again. |
+| Windows 11 Smart App Control blocks `stray.exe` (`os error 4551`) | Stray starts its server and HUD through `python.exe -m stray.cli` to avoid spawning the unsigned `stray.exe` launcher. If Windows still blocks a CLI command, run `.venv\Scripts\python.exe -m stray.cli doctor` instead of `stray doctor`. |
+| "Pilot mode needs desktop control" | Pilot runs on Windows only, and needs `STRAY_DISABLE_DESKTOP_CONTROL` unset. |
 
-Logs: `~/.openjarvis/desktop.log` (orb) and `~/.openjarvis/server.log` (server).
+Logs: `~/.stray/desktop.log` (orb) and `~/.stray/server.log` (server).
 
 </details>
 
@@ -442,7 +442,7 @@ Logs: `~/.openjarvis/desktop.log` (orb) and `~/.openjarvis/server.log` (server).
 **Does Pilot work on macOS or Linux?** Not yet. It uses Windows UI Automation. A port is the most wanted contribution.
 
 <a id="is-it-really-free"></a>
-**Is it really free?** Yes. NVIDIA and OpenRouter both offer free, rate-limited tiers, and Ollama is free and fully local. You never need a credit card to run Ultron. Pilot uses the same free key as the assistant, so there's no extra account.
+**Is it really free?** Yes. NVIDIA and OpenRouter both offer free, rate-limited tiers, and Ollama is free and fully local. You never need a credit card to run Stray. Pilot uses the same free key as the assistant, so there's no extra account.
 
 **Is there an iPhone app, or a Play Store version?** Not yet. The Android app is a download from this repo while we test it.
 
@@ -452,7 +452,7 @@ Logs: `~/.openjarvis/desktop.log` (orb) and `~/.openjarvis/server.log` (server).
 
 **Does it need a GPU?** No. Speech-to-text runs on the CPU. A 4 GB GPU makes the local fallback model faster.
 
-**Why "Ultron"?** A villain-red take on the personal assistant. The `openjarvis` import name is kept so upstream updates still merge cleanly.
+**Why "Stray"?** A villain-red take on the personal assistant. The `openjarvis` import name is kept so upstream updates still merge cleanly.
 
 ---
 
@@ -467,11 +467,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Most wanted: **testing the Android app o
 
 ## Roadmap
 
-- [x] Pilot mode: Ultron drives your Windows PC
-- [x] Ultron for Android, with Pilot on the phone (test version)
-- [ ] "Hey Ultron" on Android while the app is closed
+- [x] Pilot mode: Stray drives your Windows PC
+- [x] Stray for Android, with Pilot on the phone (test version)
+- [ ] "Hey Stray" on Android while the app is closed
 - [ ] Contacts and calendar on Android
-- [ ] Ultron for Android out of testing
+- [ ] Stray for Android out of testing
 - [ ] One-click Windows installer
 - [ ] Pilot on macOS and Linux
 - [x] Linux desktop orb
@@ -497,16 +497,16 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Most wanted: **testing the Android app o
 
 ---
 
-## Support Ultron
+## Support Stray
 
-Ultron is free and always will be. If it saves you time, a ⭐ on GitHub helps others find it, and a cup of coffee (or chai, tea, café…) keeps its one human building it.
+Stray is free and always will be. If it saves you time, a ⭐ on GitHub helps others find it, and a cup of coffee (or chai, tea, café…) keeps its one human building it.
 
 <div align="center">
 
 | From India · UPI | Outside India · USDT (ERC-20) |
 | :---: | :---: |
 | <img src="assets/donate-upi.png" alt="UPI QR code" width="180"> | <img src="assets/donate-usdt-erc20.png" alt="QR code for the USDT (ERC-20) donation address" width="180"> |
-| `openultron@ybl` · scan with any UPI app | `0x0FCC9898c5b9a3AC2961a05bAcd983405F3Bc584` |
+| `openstray@ybl` · scan with any UPI app | `0x0FCC9898c5b9a3AC2961a05bAcd983405F3Bc584` |
 
 </div>
 
@@ -516,15 +516,15 @@ Ultron is free and always will be. If it saves you time, a ⭐ on GitHub helps o
 
 Pilot mode and everything else in this README are free for everyone. Future features may reach supporters first, then turn free for everyone about six weeks later, by itself. Nothing that works today will ever be locked.
 
-1. Support Ultron any way above (or with GitHub Sponsors, coming soon).
-2. Email **ultron.supporters@gmail.com** with the name you'd like on your key and how you supported (the UPI note or the transaction ID).
+1. Support Stray any way above (or with GitHub Sponsors, coming soon).
+2. Email **stray.supporters@gmail.com** with the name you'd like on your key and how you supported (the UPI note or the transaction ID).
 3. Paste the key you get back into **Settings → Supporter**.
 
 A one-time chai of $9 / ₹499 or more gets a lifetime key. The key is checked offline: no account, no tracking.
 
 ### Hall of fame
 
-The people who keep Ultron going. Supported it? Put your name (or handle) in the UPI note, or say hi in [Discussions](https://github.com/codeWithNitish01/OpenUltron/discussions), and you'll be listed here. Nothing is listed without your OK.
+The people who keep Stray going. Supported it? Put your name (or handle) in the UPI note, or say hi in [Discussions](https://github.com/codeWithNitish01/OpenUltron/discussions), and you'll be listed here. Nothing is listed without your OK.
 
 - *Your name could be first.* ✨
 
@@ -532,15 +532,15 @@ The people who keep Ultron going. Supported it? Put your name (or handle) in the
 
 ## Credits: OpenJarvis
 
-Open Ultron would not exist without **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**, created and owned by the **[open-jarvis](https://github.com/open-jarvis)** organization and developed at Stanford's **[Hazy Research](https://hazyresearch.stanford.edu/)** and **[Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/)** ([Stanford SAIL](https://ai.stanford.edu/)), as part of the [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research initiative.
+Stray would not exist without **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**, created and owned by the **[open-jarvis](https://github.com/open-jarvis)** organization and developed at Stanford's **[Hazy Research](https://hazyresearch.stanford.edu/)** and **[Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/)** ([Stanford SAIL](https://ai.stanford.edu/)), as part of the [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research initiative.
 
 **OpenJarvis authors:** Jon Saad-Falcon, Avanika Narayan, Robby Manihani, Tanvir Bhathal, Herumb Shandilya, Hakki Orhun Akengin, Gabriel Bo, Andrew Park, Matthew Hart, Caia Costello, Chuan Li, Christopher Ré and Azalia Mirhoseini.
 
 **What comes from OpenJarvis:** the framework itself: the engine layer (Ollama, vLLM, cloud engines), agents, tools and registries, memory and storage backends, skills, connectors, channels, presets, the eval suite, the learning loop, the Rust security crates, the CLI and the base web/desktop UI.
 
-**What Open Ultron adds:** the voice assistant layer, the Android app and Pilot: desktop orb and tray app, offline "Ultron" wake word, the holographic HUD, Pilot mode, the OmniRoute free-model engine with local fallback, the assistant brain and its tools (PC, browser, desktop control, reminders, calendar, Gmail, screen reading), the Ultron voice, Telegram voice notes, secret redaction for assistant tool output, and telemetry removal.
+**What Stray adds:** the voice assistant layer, the Android app and Pilot: desktop orb and tray app, offline "Stray" wake word, the holographic HUD, Pilot mode, the OmniRoute free-model engine with local fallback, the assistant brain and its tools (PC, browser, desktop control, reminders, calendar, Gmail, screen reading), the Stray voice, Telegram voice notes, secret redaction for assistant tool output, and telemetry removal.
 
-Open Ultron is a derivative work used under the [Apache License 2.0](LICENSE); the original copyright notice is kept and attribution is in [NOTICE](NOTICE). Project site: [openjarvis.stanford.edu](https://openjarvis.stanford.edu/). If you use the framework in research, please cite the original paper:
+Stray is a derivative work used under the [Apache License 2.0](LICENSE); the original copyright notice is kept and attribution is in [NOTICE](NOTICE). Project site: [openjarvis.stanford.edu](https://openjarvis.stanford.edu/). If you use the framework in research, please cite the original paper:
 
 ```bibtex
 @misc{saadfalcon2026openjarvispersonalaipersonal,
@@ -560,7 +560,7 @@ Pilot on Android builds on [OpenPhoneUse](https://github.com/joungminsung/OpenPh
 
 Pilot mode's one-command-per-line design was inspired by [Freefall](https://github.com/walidboulanouar/freefall) (MIT) by Walid Boulanouar.
 
-Ultron is an independent project and is not affiliated with or endorsed by the OpenJarvis authors, OpenAI, NVIDIA, OpenRouter or OmniRoute. Skydive is a product of OpenAI.
+Stray is an independent project and is not affiliated with or endorsed by the OpenJarvis authors, OpenAI, NVIDIA, OpenRouter or OmniRoute. Skydive is a product of OpenAI.
 
 ## License
 

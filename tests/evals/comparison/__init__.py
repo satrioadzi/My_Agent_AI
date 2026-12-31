@@ -1,1 +1,1 @@
-"""Tests for ultron.evals.comparison."""
+"""Tests for stray.evals.comparison."""

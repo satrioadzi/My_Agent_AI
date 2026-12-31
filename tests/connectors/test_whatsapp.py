@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from ultron.connectors.whatsapp import WhatsAppConnector
-from ultron.core.registry import ConnectorRegistry
+from stray.connectors.whatsapp import WhatsAppConnector
+from stray.core.registry import ConnectorRegistry
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -265,7 +265,7 @@ def test_sync_status_after_sync(tmp_path: Path) -> None:
 
 def test_registry_registration() -> None:
     """WhatsAppConnector is registered under 'whatsapp' in ConnectorRegistry."""
-    from ultron.connectors.whatsapp import WhatsAppConnector  # noqa: PLC0415
+    from stray.connectors.whatsapp import WhatsAppConnector  # noqa: PLC0415
 
     ConnectorRegistry.register_value("whatsapp", WhatsAppConnector)
     assert ConnectorRegistry.contains("whatsapp")

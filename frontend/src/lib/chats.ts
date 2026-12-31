@@ -3,13 +3,13 @@
  * other chat stays on the phone and keeps its own context. Only questions to the AI and their
  * answers are kept, like in the shared history: what a command read out is not stored.
  */
-export type ChatLine = { ts: number; role: 'user' | 'ultron'; text: string };
+export type ChatLine = { ts: number; role: 'user' | 'stray'; text: string };
 export type Chat = { id: string; title: string; lines: ChatLine[] };
 export type Chats = { open: string; list: Chat[]; clearedAt: number }; // newest first; clearedAt: main chat deleted
 
 export const MAIN = 'main';
 export const MAX_LINES = 400; // per chat, like the queue for the PC
-const KEY = 'ultron.phone.chats';
+const KEY = 'stray.phone.chats';
 
 let here = ''; // the chat this page shows: another browser tab may show another one
 
@@ -53,7 +53,7 @@ export function saveTurn(id: string, user: string, reply: string): Chats {
   const ts = Date.now() / 1000;
   return change(id, (c) => ({
     title: c.title || user.slice(0, 40),
-    lines: [...c.lines, { ts, role: 'user' as const, text: user }, { ts, role: 'ultron' as const, text: reply }].slice(-MAX_LINES),
+    lines: [...c.lines, { ts, role: 'user' as const, text: user }, { ts, role: 'stray' as const, text: reply }].slice(-MAX_LINES),
   }));
 }
 

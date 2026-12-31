@@ -1,4 +1,4 @@
-"""Tests for ``ultron model convert`` command."""
+"""Tests for ``stray model convert`` command."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ from unittest.mock import MagicMock
 import pytest
 from click.testing import CliRunner
 
-from ultron.cli.model import model
+from stray.cli.model import model
 
-model_module = importlib.import_module("ultron.cli.model")
+model_module = importlib.import_module("stray.cli.model")
 
 
 def _make_symlink(link: Path, target: Path) -> None:
@@ -89,7 +89,7 @@ class TestModelConvert:
         assert Path(convert_calls[0][1]) != output_dir
         assert Path(convert_calls[0][1]).parent.parent == output_dir.parent
         assert (output_dir / "config.json").is_file()
-        assert "ultron host" in result.output
+        assert "stray host" in result.output
         assert "--backend mlx" in result.output
 
     def test_convert_mlx_missing_extra(
@@ -281,7 +281,7 @@ class TestModelConvert:
             "q4_k_m",
         ]
         assert (output_dir / "some--repo.q4_k_m.gguf").read_bytes() == b"quantized"
-        assert "ultron host" in result.output
+        assert "stray host" in result.output
         assert "--backend llamacpp" in result.output
 
     def test_convert_gguf_missing_tool(
@@ -600,7 +600,7 @@ class TestModelConvert:
         assert (output_dir / "Modelfile").read_text(encoding="utf-8") == (
             "FROM ./some--repo.f16.gguf\n"
         )
-        assert "ultron chat --engine ollama --model repo" in result.output
+        assert "stray chat --engine ollama --model repo" in result.output
 
     @pytest.mark.parametrize("engine", ["vllm", "sglang"])
     def test_direct_hf_engines_are_noop(
@@ -630,7 +630,7 @@ class TestModelConvert:
 
         assert result.exit_code == 0
         assert not output_dir.exists()
-        assert f"ultron host some/repo --backend {engine}" in result.output
+        assert f"stray host some/repo --backend {engine}" in result.output
 
     def test_llamacpp_tools_found_from_configured_binary(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

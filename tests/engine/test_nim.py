@@ -8,12 +8,12 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
-from ultron.core.config import UltronConfig
-from ultron.core.registry import EngineRegistry
-from ultron.core.types import Message, Role
-from ultron.engine._base import EngineConnectionError
-from ultron.engine._discovery import discover_engines
-from ultron.engine.nim import NIMEngine
+from stray.core.config import StrayConfig
+from stray.core.registry import EngineRegistry
+from stray.core.types import Message, Role
+from stray.engine._base import EngineConnectionError
+from stray.engine._discovery import discover_engines
+from stray.engine.nim import NIMEngine
 
 _HOST = "https://nim.test"
 _CHAT_URL = f"{_HOST}/v1/chat/completions"
@@ -268,7 +268,7 @@ class TestLocalOnlySetup:
         )
         EngineRegistry.register_value("nim", NIMEngine)
 
-        found = discover_engines(UltronConfig())
+        found = discover_engines(StrayConfig())
 
         assert not hosted.called
         assert "nim" not in [key for key, _ in found]

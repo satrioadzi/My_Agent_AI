@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.evals.core.trace import QueryTrace, TurnTrace
+from stray.evals.core.trace import QueryTrace, TurnTrace
 
 
 class TestTurnTrace:

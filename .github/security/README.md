@@ -31,8 +31,8 @@ remaining risk.
 The runtime-related exceptions currently cover the Linux GTK3 GLib iterator
 issue, Setuptools build/legacy-installer paths constrained by upstream GPU
 packaging, DiskCache, eventsource-stream (only in rig-core's provider clients,
-which Ultron doesn't use), and orjson, which has no fixed release and is locked
-only through the optional DSPy and OpenHands extras. The Ultron DSPy optimizer
+which Stray doesn't use), and orjson, which has no fixed release and is locked
+only through the optional DSPy and OpenHands extras. The Stray DSPy optimizer
 disables disk caching before use; its waiver is invalid if another package
 starts using DiskCache or the validated DSPy version changes. Four other entries are upstream
 maintenance-only notices. None is a blanket exception for future advisories.

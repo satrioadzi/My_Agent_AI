@@ -1,6 +1,6 @@
-"""Tests for UltronSystem.wire_channel() — channel → agent routing.
+"""Tests for StraySystem.wire_channel() — channel → agent routing.
 
-These tests exercise wire_channel() on UltronSystem directly. The serve.py
+These tests exercise wire_channel() on StraySystem directly. The serve.py
 entrypoint now delegates all channel-wiring logic there.
 """
 
@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from ultron.channels._stubs import ChannelMessage
-from ultron.core.config import UltronConfig
-from ultron.core.events import EventBus
-from ultron.sessions.session import SessionStore
-from ultron.system import UltronSystem
+from stray.channels._stubs import ChannelMessage
+from stray.core.config import StrayConfig
+from stray.core.events import EventBus
+from stray.sessions.session import SessionStore
+from stray.system import StraySystem
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -34,13 +34,13 @@ def _make_channel_message(
     )
 
 
-def _make_system(engine=None, agent_name="", tmp_path=None) -> UltronSystem:
-    """Build a minimal UltronSystem with mock engine for testing wire_channel."""
-    config = UltronConfig()
+def _make_system(engine=None, agent_name="", tmp_path=None) -> StraySystem:
+    """Build a minimal StraySystem with mock engine for testing wire_channel."""
+    config = StrayConfig()
     if tmp_path is not None:
         config.sessions.db_path = str(tmp_path / "sessions.db")
     mock_engine = engine or MagicMock()
-    return UltronSystem(
+    return StraySystem(
         config=config,
         bus=EventBus(record_history=False),
         engine=mock_engine,
@@ -57,7 +57,7 @@ def _fire(channel_mock, cm: ChannelMessage) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Tests via UltronSystem.wire_channel()
+# Tests via StraySystem.wire_channel()
 # ---------------------------------------------------------------------------
 
 
@@ -287,11 +287,11 @@ class TestWireChannelErrorHandling:
 
 
 class TestChannelToolLoading:
-    """UltronSystem receives tools when agent accepts them."""
+    """StraySystem receives tools when agent accepts them."""
 
     def test_tool_using_agent_receives_tools(self, tmp_path):
-        """UltronSystem built with a tool list passes tools to the agent via ask()."""
-        from ultron.tools._stubs import BaseTool, ToolSpec
+        """StraySystem built with a tool list passes tools to the agent via ask()."""
+        from stray.tools._stubs import BaseTool, ToolSpec
 
         # Minimal fake tool
         class _FakeTool(BaseTool):
@@ -301,10 +301,10 @@ class TestChannelToolLoading:
                 pass
 
         fake_tool = _FakeTool()
-        config = UltronConfig()
+        config = StrayConfig()
         config.sessions.db_path = str(tmp_path / "sessions.db")
 
-        system = UltronSystem(
+        system = StraySystem(
             config=config,
             bus=EventBus(record_history=False),
             engine=MagicMock(),
@@ -318,12 +318,12 @@ class TestChannelToolLoading:
         assert system.tools[0].spec.name == "fake"
 
     def test_non_tool_agent_receives_empty_tools(self, tmp_path):
-        """UltronSystem with no tools list results in empty tools — simple agent
+        """StraySystem with no tools list results in empty tools — simple agent
         unaffected."""
-        config = UltronConfig()
+        config = StrayConfig()
         config.sessions.db_path = str(tmp_path / "sessions.db")
 
-        system = UltronSystem(
+        system = StraySystem(
             config=config,
             bus=EventBus(record_history=False),
             engine=MagicMock(),

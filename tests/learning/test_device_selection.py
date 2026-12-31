@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 
 class TestSelectTorchDevice:
     """Tests for _select_torch_device() logic in orchestrator trainers.
@@ -13,7 +15,14 @@ class TestSelectTorchDevice:
 
     def test_no_torch_returns_none(self):
         """Without torch, _select_torch_device returns None."""
-        from ultron.learning.intelligence.orchestrator.sft_trainer import (
+        import importlib.util
+
+        if importlib.util.find_spec("torch") is not None:
+            pytest.skip(
+                "torch is installed in this environment (voice extras); "
+                "the no-torch branch cannot be observed"
+            )
+        from stray.learning.intelligence.orchestrator.sft_trainer import (
             _select_torch_device,
         )
 
@@ -64,10 +73,10 @@ class TestSelectTorchDevice:
 
     def test_function_exists_in_both_trainers(self):
         """_select_torch_device is defined in both trainers."""
-        from ultron.learning.intelligence.orchestrator.grpo_trainer import (
+        from stray.learning.intelligence.orchestrator.grpo_trainer import (
             _select_torch_device as grpo_fn,
         )
-        from ultron.learning.intelligence.orchestrator.sft_trainer import (
+        from stray.learning.intelligence.orchestrator.sft_trainer import (
             _select_torch_device as sft_fn,
         )
 
@@ -76,7 +85,7 @@ class TestSelectTorchDevice:
 
     def test_exported_from_orchestrator_init(self):
         """_select_torch_device is exported from orchestrator package."""
-        from ultron.learning.intelligence.orchestrator import (
+        from stray.learning.intelligence.orchestrator import (
             _select_torch_device,
         )
 

@@ -10,7 +10,7 @@ pytest.importorskip("uiautomation")
 # In its own process: conftest.py sets the COM mode for the other tests.
 _TOOLS = """
 import ctypes, threading
-from ultron.server import desktop_control
+from stray.server import desktop_control
 
 def apartment():
     kind, qualifier = ctypes.c_int(-1), ctypes.c_int(-1)
@@ -40,8 +40,8 @@ def test_every_thread_shares_one_apartment_that_stays_open():
 def test_the_devtools_prompt_is_answered_with_clicks(monkeypatch):
     import uiautomation as auto
 
-    from ultron.server import browser_control
-    from ultron.server import desktop_control as d
+    from stray.server import browser_control
+    from stray.server import desktop_control as d
 
     items = [
         d._El("Remember my decision", "CheckBox", 10, 20, False),

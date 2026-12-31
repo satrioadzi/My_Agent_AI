@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from ultron.intelligence.model_catalog import register_builtin_models
-from ultron.learning._stubs import RoutingContext
-from ultron.learning.routing.router import (
+from stray.intelligence.model_catalog import register_builtin_models
+from stray.learning._stubs import RoutingContext
+from stray.learning.routing.router import (
     HeuristicRouter,
     build_routing_context,
 )

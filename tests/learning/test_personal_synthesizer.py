@@ -8,16 +8,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.core.types import Trace
-from ultron.evals.core.types import EvalRecord
-from ultron.learning.optimize.personal.dataset import PersonalBenchmarkDataset
-from ultron.learning.optimize.personal.scorer import PersonalBenchmarkScorer
-from ultron.learning.optimize.personal.synthesizer import (
+from stray.core.types import Trace
+from stray.evals.core.types import EvalRecord
+from stray.learning.optimize.personal.dataset import PersonalBenchmarkDataset
+from stray.learning.optimize.personal.scorer import PersonalBenchmarkScorer
+from stray.learning.optimize.personal.synthesizer import (
     PersonalBenchmark,
     PersonalBenchmarkSample,
     PersonalBenchmarkSynthesizer,
 )
-from ultron.traces.store import TraceStore
+from stray.traces.store import TraceStore
 
 # ---------------------------------------------------------------------------
 # Helpers

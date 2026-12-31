@@ -13,7 +13,7 @@ ImageGrab = pytest.importorskip("PIL.ImageGrab")
 
 from PIL import Image  # noqa: E402
 
-from ultron.server import assistant_tools  # noqa: E402
+from stray.server import assistant_tools  # noqa: E402
 
 MAIN = (0, 0, 2560, 1440)
 LEFT = (-1920, 0, 0, 1080)

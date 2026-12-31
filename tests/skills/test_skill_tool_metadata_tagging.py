@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from ultron.core.types import ToolResult
-from ultron.skills.executor import SkillExecutor
-from ultron.skills.tool_adapter import SkillTool
-from ultron.skills.types import SkillManifest, SkillStep
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from stray.core.types import ToolResult
+from stray.skills.executor import SkillExecutor
+from stray.skills.tool_adapter import SkillTool
+from stray.skills.types import SkillManifest, SkillStep
+from stray.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 
 class _EchoTool(BaseTool):

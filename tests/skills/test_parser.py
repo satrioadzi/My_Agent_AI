@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.skills.parser import SkillParseError, SkillParser
+from stray.skills.parser import SkillParseError, SkillParser
 
 
 class TestStrictRequiredFields:
@@ -194,7 +194,7 @@ class TestTolerantFieldMapping:
             "weird_field": "preserved",
         }
         manifest = parser.parse_frontmatter(original)
-        # Stored under metadata.openjarvis.original_frontmatter
+        # Stored under metadata.stray.original_frontmatter
         oj = manifest.metadata.get("openjarvis", {})
         assert "original_frontmatter" in oj
         assert oj["original_frontmatter"]["weird_field"] == "preserved"

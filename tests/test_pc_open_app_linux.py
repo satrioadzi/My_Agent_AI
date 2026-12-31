@@ -1,4 +1,4 @@
-"""Ultron opens installed apps by name on Linux, from their .desktop files. It used to
+"""Stray opens installed apps by name on Linux, from their .desktop files. It used to
 look in the Windows Start Menu only, so "open Firefox" found nothing there."""
 
 import subprocess
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from ultron.server import pc_control
+from stray.server import pc_control
 
 pytestmark = pytest.mark.skipif(
     sys.platform == "win32", reason="Linux paths and links need a POSIX system"

@@ -29,9 +29,9 @@ import pytest
 pytestmark = pytest.mark.hub
 
 PROVIDERS = [
-    ("ultron.evals.datasets.adp", "ADPDataset"),
-    ("ultron.evals.datasets.toolorchestra", "ToolOrchestraDataset"),
-    ("ultron.evals.datasets.generalthoughts", "GeneralThoughtsDataset"),
+    ("stray.evals.datasets.adp", "ADPDataset"),
+    ("stray.evals.datasets.toolorchestra", "ToolOrchestraDataset"),
+    ("stray.evals.datasets.generalthoughts", "GeneralThoughtsDataset"),
 ]
 
 

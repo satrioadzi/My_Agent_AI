@@ -7,12 +7,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.agents._stubs import AgentContext
-from ultron.agents.native_react import NativeReActAgent
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import AgentRegistry
-from ultron.core.types import Conversation, Message, Role, ToolResult
-from ultron.tools._stubs import BaseTool, ToolSpec
+from stray.agents._stubs import AgentContext
+from stray.agents.native_react import NativeReActAgent
+from stray.core.events import EventBus, EventType
+from stray.core.registry import AgentRegistry
+from stray.core.types import Conversation, Message, Role, ToolResult
+from stray.tools._stubs import BaseTool, ToolSpec
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -9,12 +9,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import Message, Role, ToolCall
-from ultron.engine._stubs import StreamChunk
-from ultron.security.guardrails import GuardrailsEngine, SecurityBlockError
-from ultron.security.scanner import SecretScanner
-from ultron.security.types import RedactionMode
+from stray.core.events import EventBus, EventType
+from stray.core.types import Message, Role, ToolCall
+from stray.engine._stubs import StreamChunk
+from stray.security.guardrails import GuardrailsEngine, SecurityBlockError
+from stray.security.scanner import SecretScanner
+from stray.security.types import RedactionMode
 
 
 def _make_mock_engine(response_content: str = "Hello!") -> MagicMock:

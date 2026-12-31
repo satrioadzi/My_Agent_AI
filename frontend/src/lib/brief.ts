@@ -28,11 +28,11 @@ async function headlines(): Promise<string> {
 }
 
 async function battery(): Promise<string> {
-  const said = (await invoke<{ said?: string }>('plugin:ultroncommand|run', { action: 'battery' })).said ?? '';
+  const said = (await invoke<{ said?: string }>('plugin:straycommand|run', { action: 'battery' })).said ?? '';
   return Number(said.match(/(\d+) percent/)?.[1] ?? 100) < LOW && !/charging/.test(said) ? said : '';
 }
 
-/** What Ultron says. *city* is remembered for the next time; empty means the last one. Never throws. */
+/** What Stray says. *city* is remembered for the next time; empty means the last one. Never throws. */
 export async function brief(city: string): Promise<string> {
   const now = new Date(), h = now.getHours(), soon = AbortSignal.timeout(12_000);
   const late = new Promise<never>((_, no) => soon.addEventListener('abort', () => no(new Error('too slow'))));

@@ -16,18 +16,18 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ultron.core.config import UltronConfig
-from ultron.system.builder import SystemBuilder
+from stray.core.config import StrayConfig
+from stray.system.builder import SystemBuilder
 
 
 @pytest.fixture
 def _mock_mcp_stack():
     """Patch MCPClient / transports / MCPToolProvider so no real I/O happens."""
     with (
-        patch("ultron.mcp.client.MCPClient") as MockClient,
-        patch("ultron.mcp.transport.StreamableHTTPTransport") as MockHttp,
-        patch("ultron.mcp.transport.StdioTransport") as MockStdio,
-        patch("ultron.tools.mcp_adapter.MCPToolProvider") as MockProvider,
+        patch("stray.mcp.client.MCPClient") as MockClient,
+        patch("stray.mcp.transport.StreamableHTTPTransport") as MockHttp,
+        patch("stray.mcp.transport.StdioTransport") as MockStdio,
+        patch("stray.tools.mcp_adapter.MCPToolProvider") as MockProvider,
     ):
         MockProvider.return_value.discover.return_value = []
         MockClient.return_value.initialize.return_value = None
@@ -40,7 +40,7 @@ def _mock_mcp_stack():
 
 
 def test_failed_initialize_closes_the_client(_mock_mcp_stack, caplog):
-    builder = SystemBuilder(config=UltronConfig())
+    builder = SystemBuilder(config=StrayConfig())
 
     bad_client = MagicMock()
     bad_client.initialize.side_effect = RuntimeError("handshake failed")

@@ -11,7 +11,7 @@ setup() {
     export FAKE_HOME="$TEST_TMPDIR/home"
     mkdir -p "$FAKE_HOME"
     export HOME="$FAKE_HOME"
-    export OPENJARVIS_HOME="$FAKE_HOME/.openjarvis"
+    export OPENJARVIS_HOME="$FAKE_HOME/.stray"
 
     export STUBS_DIR="$BATS_TEST_DIRNAME/stubs"
     # Use a copy of stubs without uv-style real binaries that might be on the host.
@@ -22,13 +22,13 @@ setup() {
     export OLLAMA_STUB_LOG="$TEST_TMPDIR/ollama.log"
     export UV_STUB_LOG="$TEST_TMPDIR/uv.log"
     export CURL_STUB_LOG="$TEST_TMPDIR/curl.log"
-    export ULTRON_STUB_LOG="$TEST_TMPDIR/ultron.log"
+    export STRAY_STUB_LOG="$TEST_TMPDIR/stray.log"
     : > "$GIT_STUB_LOG"
     : > "$OLLAMA_STUB_LOG"
     : > "$UV_STUB_LOG"
     : > "$CURL_STUB_LOG"
 
-    # uv stub needs to fake creating a venv with a ultron binary.
+    # uv stub needs to fake creating a venv with a stray binary.
     # Replace the stubs/uv with one that creates the venv tree on `venv` command.
     # Since we don't want to mutate the real stub, override via a per-test stub dir.
     export PER_TEST_STUBS="$TEST_TMPDIR/stubs"
@@ -50,19 +50,19 @@ case "\$1" in
         done
         if [[ -n "\$venv_path" ]]; then
             mkdir -p "\$venv_path/bin"
-            cat > "\$venv_path/bin/ultron" <<'EOJ'
+            cat > "\$venv_path/bin/stray" <<'EOJ'
 #!/usr/bin/env bash
-# fake ultron for tests
-echo "\$@" >> "\$ULTRON_STUB_LOG"
+# fake stray for tests
+echo "\$@" >> "\$STRAY_STUB_LOG"
 # Model the pre-consent CLI, which cannot validate the new schema key.
 if [[ "\$*" == 'config set analytics.choice_recorded true' ]]; then
     echo "Error: Unknown config key: 'analytics.choice_recorded'" >&2
     exit 1
 fi
-echo "fake ultron: \$@"
+echo "fake stray: \$@"
 exit 0
 EOJ
-            chmod +x "\$venv_path/bin/ultron"
+            chmod +x "\$venv_path/bin/stray"
             cat > "\$venv_path/bin/python" <<'EOJ'
 #!/usr/bin/env bash
 # Run the real persistence code using an interpreter with app dependencies.
@@ -152,12 +152,12 @@ PY
 @test "declining on a rerun persists despite skipped config creation" {
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
-    : > "$ULTRON_STUB_LOG"
+    : > "$STRAY_STUB_LOG"
     : > "$CURL_STUB_LOG"
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --no-analytics
     [ "$status" -eq 0 ]
     ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
-    ! grep -q '_bootstrap' "$ULTRON_STUB_LOG"
+    ! grep -q '_bootstrap' "$STRAY_STUB_LOG"
     assert_analytics_preference "$OPENJARVIS_HOME/config.toml" false true
 }
 
@@ -172,14 +172,14 @@ default = "ollama"
 enabled = false # Previous choice.
 flush_at_size = 7
 TOML
-    run "$OPENJARVIS_HOME/.venv/bin/ultron" config set analytics.choice_recorded true
+    run "$OPENJARVIS_HOME/.venv/bin/stray" config set analytics.choice_recorded true
     [ "$status" -eq 1 ]
-    : > "$ULTRON_STUB_LOG"
+    : > "$STRAY_STUB_LOG"
     : > "$UV_STUB_LOG"
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
     [ ! -s "$UV_STUB_LOG" ]
-    [ ! -s "$ULTRON_STUB_LOG" ]
+    [ ! -s "$STRAY_STUB_LOG" ]
     assert_analytics_preference "$OPENJARVIS_HOME/config.toml" true true
     grep -q '# Preserve user settings and comments.' "$OPENJARVIS_HOME/config.toml"
     grep -q '# Previous choice.' "$OPENJARVIS_HOME/config.toml"
@@ -205,7 +205,7 @@ TOML
     run bash "$SCRIPT" --no-bg-orchestrator --minimal --analytics
     [ "$status" -eq 0 ]
     assert_analytics_preference "$XDG_DATA_HOME/openjarvis/config.toml" true true
-    [ ! -f "$HOME/.openjarvis/config.toml" ]
+    [ ! -f "$HOME/.stray/config.toml" ]
 }
 
 @test "contradictory analytics flags are rejected" {
@@ -229,7 +229,7 @@ IDEOF
     echo "$output" | grep -qi "root"
 }
 
-@test "creates ~/.openjarvis directory tree" {
+@test "creates ~/.stray directory tree" {
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
     [ -d "$OPENJARVIS_HOME/src" ]
@@ -243,15 +243,15 @@ IDEOF
     [ -f "$OPENJARVIS_HOME/.state/install-state.json" ]
 }
 
-@test "calls git clone for the Ultron repo" {
+@test "calls git clone for the Stray repo" {
     run bash "$SCRIPT" --no-bg-orchestrator
     grep -q "clone" "$GIT_STUB_LOG"
 }
 
-@test "creates ultron symlink in ~/.local/bin" {
+@test "creates stray symlink in ~/.local/bin" {
     run bash "$SCRIPT" --no-bg-orchestrator
     [ "$status" -eq 0 ]
-    [ -L "$FAKE_HOME/.local/bin/ultron" ] || [ -f "$FAKE_HOME/.local/bin/ultron" ]
+    [ -L "$FAKE_HOME/.local/bin/stray" ] || [ -f "$FAKE_HOME/.local/bin/stray" ]
 }
 
 @test "is idempotent — second run skips completed steps" {

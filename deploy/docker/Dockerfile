@@ -47,15 +47,15 @@ RUN pip install --no-cache-dir uv && \
 COPY src/ src/
 COPY rust/ rust/
 COPY scripts/install scripts/install
-COPY configs/ultron/examples configs/ultron/examples
+COPY configs/stray/examples configs/stray/examples
 
 # Copy built frontend into the server static directory
-COPY --from=frontend /src/ultron/server/static src/ultron/server/static/
+COPY --from=frontend /src/stray/server/static src/stray/server/static/
 
 # Install the project itself without re-resolving dependencies.
 RUN uv pip install --system --no-deps . && \
     maturin build --release \
-        --manifest-path rust/crates/ultron-python/Cargo.toml \
+        --manifest-path rust/crates/stray-python/Cargo.toml \
         --interpreter python3 \
         --out /tmp/openjarvis-rust-wheel && \
     uv pip install --system --no-deps /tmp/openjarvis-rust-wheel/*.whl && \
@@ -81,8 +81,8 @@ USER openjarvis
 
 EXPOSE 8000
 
-# Keep `ultron` as the image entrypoint so Docker and Compose command overrides
+# Keep `stray` as the image entrypoint so Docker and Compose command overrides
 # remain subcommands (for example, `docker run IMAGE serve ...`). Platforms
 # such as Render replace CMD while preserving this entrypoint.
-ENTRYPOINT ["ultron"]
+ENTRYPOINT ["stray"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8000"]

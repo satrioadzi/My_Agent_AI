@@ -5,7 +5,7 @@ import { onNativePhone, onPhone } from '../lib/phone';
 import { useDialogFocus } from '../lib/useDialogFocus';
 
 // Tips: UPI in India, USDT (ERC-20) everywhere else. No link that opens a UPI app: PhonePe declines payments to a person that start from one.
-const UPI = 'openultron@ybl';
+const UPI = 'openstray@ybl';
 const USDT = '0x0FCC9898c5b9a3AC2961a05bAcd983405F3Bc584';
 export const WAYS = {
   upi: { treats: ['chai', 'coffee', 'dinner'], id: UPI, idName: 'UPI ID', other: 'Outside India? Tip with crypto', qr: '/support/upi.png', alt: 'UPI QR code' },
@@ -63,7 +63,7 @@ export function SupportBill({ title, onClose, foot, children }: { title?: string
   const treat = way.treats[turn % way.treats.length];
   return (
     <div className="jv-scrim jv-tour-scrim" onClick={onClose}>
-      <section ref={dialog} tabIndex={-1} className={`jv-panel jv-bill ${foot ? 'jv-bill-footed' : ''}`} role="dialog" aria-modal="true" aria-label="Support Ultron" onClick={(e) => e.stopPropagation()}>
+      <section ref={dialog} tabIndex={-1} className={`jv-panel jv-bill ${foot ? 'jv-bill-footed' : ''}`} role="dialog" aria-modal="true" aria-label="Support Stray" onClick={(e) => e.stopPropagation()}>
         <button className="jv-icon jv-bill-x" onClick={onClose} aria-label="Close" autoFocus>
           <X size={18} />
         </button>
@@ -77,7 +77,7 @@ export function SupportBill({ title, onClose, foot, children }: { title?: string
               Buy me a <b key={treat}>{treat}</b>
             </h2>
           </div>
-          <p>Ultron is free, and one person builds it. If it made your day easier, treat me to one.</p>
+          <p>Stray is free, and one person builds it. If it made your day easier, treat me to one.</p>
           <div className="jv-pay">
             <img src={way.qr} alt={way.alt} />
             <div>

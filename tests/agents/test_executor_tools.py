@@ -11,16 +11,16 @@ import pytest
 
 from tests.agents.fake_engine import FakeEngine
 from tests.agents.scenario_harness import FakeSystem
-from ultron.agents._stubs import AgentResult
-from ultron.agents.executor import AgentExecutor
-from ultron.agents.manager import AgentManager
-from ultron.agents.tool_resolver import ResolvedAgentTools
-from ultron.connectors.store import KnowledgeStore
-from ultron.core.config import MemoryFilesConfig, SystemPromptConfig
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import AgentRegistry, ToolRegistry
-from ultron.core.types import Role, ToolResult
-from ultron.tools._stubs import BaseTool, ToolSpec
+from stray.agents._stubs import AgentResult
+from stray.agents.executor import AgentExecutor
+from stray.agents.manager import AgentManager
+from stray.agents.tool_resolver import ResolvedAgentTools
+from stray.connectors.store import KnowledgeStore
+from stray.core.config import MemoryFilesConfig, SystemPromptConfig
+from stray.core.events import EventBus, EventType
+from stray.core.registry import AgentRegistry, ToolRegistry
+from stray.core.types import Role, ToolResult
+from stray.tools._stubs import BaseTool, ToolSpec
 
 
 class _CapturingToolAgent:
@@ -106,8 +106,8 @@ class _PrivilegedExecutorProbeTool(BaseTool):
 
 def _register_agent():
     """Re-register MonitorOperativeAgent (cleared by autouse fixture)."""
-    from ultron.agents.monitor_operative import MonitorOperativeAgent
-    from ultron.core.registry import AgentRegistry
+    from stray.agents.monitor_operative import MonitorOperativeAgent
+    from stray.core.registry import AgentRegistry
 
     if not AgentRegistry.contains("monitor_operative"):
         AgentRegistry.register("monitor_operative")(MonitorOperativeAgent)
@@ -176,12 +176,12 @@ def test_executor_handles_missing_tools(tmp_path):
 def test_executor_file_tools_keep_application_directory_policy(
     tmp_path, monkeypatch, mode, invalid_policy
 ):
-    from ultron.core.config import UltronConfig
-    from ultron.tools.file_read import FileReadTool
+    from stray.core.config import StrayConfig
+    from stray.tools.file_read import FileReadTool
 
-    cfg = UltronConfig()
+    cfg = StrayConfig()
     cfg.security.allowed_dirs = None if invalid_policy else [str(tmp_path / "allowed")]
-    monkeypatch.setattr("ultron.core.config.load_config", lambda: UltronConfig())
+    monkeypatch.setattr("stray.core.config.load_config", lambda: StrayConfig())
     ToolRegistry.register_value("file_read", FileReadTool)
     AgentRegistry.register_value("monitor_operative", _CapturingToolAgent)
     _CapturingToolAgent.captured_tools = []
@@ -384,7 +384,7 @@ def test_executor_enforces_managed_agent_capability_denial(tmp_path):
 def test_simple_agent_uses_global_mcp_tools_without_native_tool_config(tmp_path):
     """Fallback-compatible simple agents preserve SSE/global-MCP parity."""
 
-    from ultron.agents.simple import SimpleAgent
+    from stray.agents.simple import SimpleAgent
 
     AgentRegistry.register_value("simple", SimpleAgent)
     _ExecutorProbeTool.calls = 0
@@ -439,7 +439,7 @@ def test_simple_agent_uses_global_mcp_tools_without_native_tool_config(tmp_path)
 def test_simple_agent_without_tools_keeps_its_custom_system_prompt(tmp_path):
     """Signature filtering must not discard prompt-builder state on retry."""
 
-    from ultron.agents.simple import SimpleAgent
+    from stray.agents.simple import SimpleAgent
 
     AgentRegistry.register_value("simple", SimpleAgent)
     engine = FakeEngine([{"content": "custom prompt response"}])
@@ -618,7 +618,7 @@ def test_executor_mcp_opt_out_does_not_call_lazy_provider(tmp_path):
 def test_executor_preserves_custom_dict_tool_schema(tmp_path):
     """Executor-based agents see the same custom schema advertised by SSE."""
 
-    from ultron.tools.think import ThinkTool
+    from stray.tools.think import ThinkTool
 
     AgentRegistry.register_value("capturing", _CapturingToolAgent)
     ToolRegistry.register_value("think", ThinkTool)
@@ -676,7 +676,7 @@ def test_executor_closes_resolver_resources_when_pre_run_setup_fails(
     def _resolve(*args, **kwargs):
         return ResolvedAgentTools(owned_resources=[resource])
 
-    monkeypatch.setattr("ultron.agents.executor.resolve_agent_tools", _resolve)
+    monkeypatch.setattr("stray.agents.executor.resolve_agent_tools", _resolve)
     system = SimpleNamespace(
         engine=FakeEngine([{"content": "unused"}]),
         model="test-model",

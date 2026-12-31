@@ -7,13 +7,13 @@ from unittest.mock import patch
 
 import pytest
 
-from ultron.connectors._stubs import Document
-from ultron.core.registry import ConnectorRegistry
+from stray.connectors._stubs import Document
+from stray.core.registry import ConnectorRegistry
 
 
 def test_github_notifications_registered():
     """GitHubNotificationsConnector is discoverable via ConnectorRegistry."""
-    from ultron.connectors.github_notifications import (
+    from stray.connectors.github_notifications import (
         GitHubNotificationsConnector,
     )
 
@@ -55,7 +55,7 @@ _NOTIFICATIONS_RESPONSE = [
 @pytest.fixture()
 def connector(tmp_path):
     """GitHubNotificationsConnector with fake token file."""
-    from ultron.connectors.github_notifications import (
+    from stray.connectors.github_notifications import (
         GitHubNotificationsConnector,
     )
 
@@ -69,7 +69,7 @@ def test_is_connected(connector):
 
 
 def test_is_connected_no_file(tmp_path):
-    from ultron.connectors.github_notifications import (
+    from stray.connectors.github_notifications import (
         GitHubNotificationsConnector,
     )
 
@@ -80,7 +80,7 @@ def test_is_connected_no_file(tmp_path):
 def test_sync_yields_documents(connector):
     """Sync returns Documents for each notification."""
     with patch(
-        "ultron.connectors.github_notifications._github_api_get",
+        "stray.connectors.github_notifications._github_api_get",
         return_value=_NOTIFICATIONS_RESPONSE,
     ):
         docs = list(connector.sync(since=datetime(2026, 4, 1)))
@@ -113,7 +113,7 @@ def test_sync_yields_documents(connector):
 )
 def test_sync_sends_since_as_utc(connector, since):
     with patch(
-        "ultron.connectors.github_notifications._github_api_get", return_value=[]
+        "stray.connectors.github_notifications._github_api_get", return_value=[]
     ) as get:
         list(connector.sync(since=since))
 
@@ -131,7 +131,7 @@ def test_sync_reads_every_page(connector):
         return notifications[(page - 1) * size : page * size]
 
     with patch(
-        "ultron.connectors.github_notifications._github_api_get",
+        "stray.connectors.github_notifications._github_api_get",
         side_effect=api_get,
     ) as mock_get:
         docs = list(connector.sync())

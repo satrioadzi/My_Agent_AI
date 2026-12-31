@@ -1,4 +1,4 @@
-"""Secret redaction tests: ultron_safety.redact() hides secrets from tool output."""
+"""Secret redaction tests: stray_safety.redact() hides secrets from tool output."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from ultron.server import ultron_safety
-from ultron.server.ultron_safety import HIDDEN, looks_secret, redact
+from stray.server import stray_safety
+from stray.server.stray_safety import HIDDEN, looks_secret, redact
 
 
 @pytest.fixture(autouse=True)
 def _clear_cache() -> None:
-    ultron_safety._FILE_SECRETS_CACHE.update(path=None, stamp=None, values=[])
+    stray_safety._FILE_SECRETS_CACHE.update(path=None, stamp=None, values=[])
 
 
 class TestBasics:
@@ -110,11 +110,11 @@ class TestJson:
 class TestEnvFileAndCloudKeys:
     def test_env_file_lines(self) -> None:
         out = redact(
-            "OPENAI_API_KEY=sk-123456789\nULTRON_PROVIDER=custom\nTELEGRAM_BOT_TOKEN=abcde"
+            "OPENAI_API_KEY=sk-123456789\nSTRAY_PROVIDER=custom\nTELEGRAM_BOT_TOKEN=abcde"
         )
         assert "sk-123456789" not in out
         assert "abcde" not in out
-        assert "ULTRON_PROVIDER=custom" in out
+        assert "STRAY_PROVIDER=custom" in out
         assert f"OPENAI_API_KEY={HIDDEN}" in out
         assert f"TELEGRAM_BOT_TOKEN={HIDDEN}" in out
 
@@ -123,17 +123,17 @@ class TestEnvFileAndCloudKeys:
     ) -> None:
         (tmp_path / "cloud-keys.env").write_text(
             "NVIDIA_API_KEY=nv-secret-123456789\n"
-            "ULTRON_API_KEY=ul-secret-987654321\n"
-            "ULTRON_PROVIDER=custom\n",
+            "STRAY_API_KEY=ul-secret-987654321\n"
+            "STRAY_PROVIDER=custom\n",
             encoding="utf-8",
         )
-        import ultron.core.paths as paths
+        import stray.core.paths as paths
 
         monkeypatch.setattr(paths, "get_config_dir", lambda: tmp_path)
         monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
-        monkeypatch.delenv("ULTRON_API_KEY", raising=False)
+        monkeypatch.delenv("STRAY_API_KEY", raising=False)
         out = redact(
-            "My NVIDIA key is nv-secret-123456789 and ultron key ul-secret-987654321"
+            "My NVIDIA key is nv-secret-123456789 and stray key ul-secret-987654321"
         )
         assert "nv-secret-123456789" not in out
         assert "ul-secret-987654321" not in out
@@ -144,7 +144,7 @@ class TestEnvFileAndCloudKeys:
     ) -> None:
         p = tmp_path / "cloud-keys.env"
         p.write_text("OPENAI_API_KEY=first-secret-value\n", encoding="utf-8")
-        import ultron.core.paths as paths
+        import stray.core.paths as paths
 
         monkeypatch.setattr(paths, "get_config_dir", lambda: tmp_path)
         assert "first-secret-value" not in redact("see first-secret-value")
@@ -177,7 +177,7 @@ class TestEnvNamesUseTheWideRule:
         (tmp_path / "cloud-keys.env").write_text(
             "MYSQLPASSWORD=mysql-zqx8jqp\n", encoding="utf-8"
         )
-        import ultron.core.paths as paths
+        import stray.core.paths as paths
 
         monkeypatch.setattr(paths, "get_config_dir", lambda: tmp_path)
         monkeypatch.delenv("MYSQLPASSWORD", raising=False)
@@ -261,7 +261,7 @@ class TestLongLineIsFast:
 
 class TestLooksSecretAgreesWithRedact:
     """Point 2: looks_secret() shares the matcher, so a false positive there also
-    stopped Ultron from remembering an ordinary fact."""
+    stopped Stray from remembering an ordinary fact."""
 
     def test_ordinary_facts_are_not_secrets(self) -> None:
         assert looks_secret("s = 5") is False

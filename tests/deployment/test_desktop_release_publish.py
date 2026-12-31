@@ -79,10 +79,10 @@ def test_download_aliases_copy_the_verified_versioned_files(tmp_path):
     assert result.returncode == 0, result.stderr
     uploads = dict(json.loads(line) for line in log.read_text().splitlines())
     assert uploads == {
-        "Ultron_universal.dmg": "Ultron_1.0.5_universal.dmg",
-        "Ultron_x64-setup.exe": "Ultron_1.0.5_x64-setup.exe",
-        "Ultron_arm64-setup.exe": "Ultron_1.0.5_arm64-setup.exe",
-        "Ultron_amd64.deb": "Ultron_1.0.5_amd64.deb",
-        "Ultron_x86_64.rpm": "Ultron-1.0.5-1.x86_64.rpm",
-        "Ultron_amd64.AppImage": "Ultron_1.0.5_amd64.AppImage",
+        "Stray_universal.dmg": "Stray_1.0.5_universal.dmg",
+        "Stray_x64-setup.exe": "Stray_1.0.5_x64-setup.exe",
+        "Stray_arm64-setup.exe": "Stray_1.0.5_arm64-setup.exe",
+        "Stray_amd64.deb": "Stray_1.0.5_amd64.deb",
+        "Stray_x86_64.rpm": "Stray-1.0.5-1.x86_64.rpm",
+        "Stray_amd64.AppImage": "Stray_1.0.5_amd64.AppImage",
     }

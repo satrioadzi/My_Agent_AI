@@ -13,8 +13,8 @@ from unittest.mock import patch
 
 import pytest
 
-from ultron.connectors._stubs import Document
-from ultron.core.registry import ConnectorRegistry
+from stray.connectors._stubs import Document
+from stray.core.registry import ConnectorRegistry
 
 # ---------------------------------------------------------------------------
 # Helpers — fake API payloads
@@ -53,12 +53,12 @@ _EXPORT_RESPONSE = "# Q3 Roadmap\n\nThis is the roadmap content."
 @pytest.fixture()
 def connector(tmp_path: Path):
     """GDriveConnector pointing at a tmp credentials path (no file yet)."""
-    from ultron.connectors.gdrive import GDriveConnector  # noqa: PLC0415
+    from stray.connectors.gdrive import GDriveConnector  # noqa: PLC0415
 
     creds_path = str(tmp_path / "gdrive.json")
     # Prevent fallback to shared google.json on machines with real credentials
     with patch(
-        "ultron.connectors.oauth._SHARED_GOOGLE_CREDENTIALS_PATH",
+        "stray.connectors.oauth._SHARED_GOOGLE_CREDENTIALS_PATH",
         str(tmp_path / "google_shared.json"),
     ):
         yield GDriveConnector(credentials_path=creds_path)
@@ -92,8 +92,8 @@ def test_auth_url(connector) -> None:
 # ---------------------------------------------------------------------------
 
 
-@patch("ultron.connectors.gdrive._gdrive_api_list_files")
-@patch("ultron.connectors.gdrive._gdrive_api_export")
+@patch("stray.connectors.gdrive._gdrive_api_list_files")
+@patch("stray.connectors.gdrive._gdrive_api_export")
 def test_sync_yields_documents(
     mock_export,
     mock_list,
@@ -136,10 +136,10 @@ def test_sync_yields_documents(
     assert mock_export.call_count == 2
 
 
-@patch("ultron.connectors.gdrive.httpx.get")
+@patch("stray.connectors.gdrive.httpx.get")
 def test_list_leaves_out_trashed_files(mock_get) -> None:
     """files.list returns files in the trash unless the query excludes them."""
-    from ultron.connectors.gdrive import _gdrive_api_list_files  # noqa: PLC0415
+    from stray.connectors.gdrive import _gdrive_api_list_files  # noqa: PLC0415
 
     _gdrive_api_list_files("token", page_token="next")
 
@@ -187,7 +187,7 @@ def test_mcp_tools(connector) -> None:
 
 def test_registry() -> None:
     """GDriveConnector can be registered and retrieved via ConnectorRegistry."""
-    from ultron.connectors.gdrive import GDriveConnector  # noqa: PLC0415
+    from stray.connectors.gdrive import GDriveConnector  # noqa: PLC0415
 
     # The registry is cleared before each test by the autouse conftest fixture,
     # so we imperatively re-register here (same pattern as test_gmail.py).

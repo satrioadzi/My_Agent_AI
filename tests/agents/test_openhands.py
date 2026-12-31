@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.agents._stubs import BaseAgent
-from ultron.agents.openhands import OpenHandsAgent
-from ultron.core.registry import AgentRegistry
+from stray.agents._stubs import BaseAgent
+from stray.agents.openhands import OpenHandsAgent
+from stray.core.registry import AgentRegistry
 
 
 class TestOpenHandsAgentRegistration:

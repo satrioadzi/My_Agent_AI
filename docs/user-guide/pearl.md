@@ -1,17 +1,17 @@
 # Pearl CLI Integration
 
-Ultron includes a thin `ultron pearl` wrapper for Pearl's native command
+Stray includes a thin `stray pearl` wrapper for Pearl's native command
 line tools. It does not replace Pearl's node or wallet; it makes the common
 commands discoverable from the same CLI users use for mining.
 
 ## Binary Discovery
 
-`ultron pearl` looks for `pearld`, `oyster`, and `prlctl` on `PATH`, then under
+`stray pearl` looks for `pearld`, `oyster`, and `prlctl` on `PATH`, then under
 `$PEARL_HOME/bin`.
 
 ```bash
 export PEARL_HOME=/path/to/pearl
-ultron pearl doctor
+stray pearl doctor
 ```
 
 ## Native Pass-Through
@@ -19,20 +19,20 @@ ultron pearl doctor
 Use pass-through commands when you need the full Pearl surface:
 
 ```bash
-ultron pearl node -- --help
-ultron pearl wallet -- --help
-ultron pearl ctl -- --help
+stray pearl node -- --help
+stray pearl wallet -- --help
+stray pearl ctl -- --help
 ```
 
 These map directly to:
 
-| Ultron command | Pearl binary |
+| Stray command | Pearl binary |
 |---|---|
-| `ultron pearl node` | `pearld` |
-| `ultron pearl wallet` | `oyster` |
-| `ultron pearl ctl` | `prlctl` |
+| `stray pearl node` | `pearld` |
+| `stray pearl wallet` | `oyster` |
+| `stray pearl ctl` | `prlctl` |
 
-The command format is always `ultron pearl <command>`. Pearl-native arguments
+The command format is always `stray pearl <command>`. Pearl-native arguments
 go after that command. Use `--` before Pearl arguments when the arguments begin
 with dashes and you want to make the pass-through boundary explicit.
 
@@ -41,7 +41,7 @@ with dashes and you want to make the pass-through boundary explicit.
 If Oyster is already running, generate a mining address through wallet RPC:
 
 ```bash
-ultron pearl address \
+stray pearl address \
   -u rpcuser \
   -P rpcpass \
   -s localhost:44207
@@ -53,6 +53,6 @@ serving TLS with a local certificate.
 
 ## Boundary
 
-`ultron mine` is the Ultron mining lifecycle. `ultron pearl` is an escape
+`stray mine` is the Stray mining lifecycle. `stray pearl` is an escape
 hatch to Pearl's native node, wallet, and RPC tools. For advanced node or
 wallet administration, Pearl's own help output is the source of truth.

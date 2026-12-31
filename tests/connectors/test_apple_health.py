@@ -6,8 +6,8 @@ import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
-from ultron.connectors._stubs import Document
-from ultron.core.registry import ConnectorRegistry
+from stray.connectors._stubs import Document
+from stray.core.registry import ConnectorRegistry
 
 _SAMPLE_EXPORT_XML = """\
 <?xml version="1.0" encoding="UTF-8"?>
@@ -44,7 +44,7 @@ totalDistance="5.2" totalEnergyBurned="300"/>
 
 def test_apple_health_registered():
     """AppleHealthConnector is discoverable via ConnectorRegistry."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     ConnectorRegistry.register_value("apple_health", AppleHealthConnector)
     assert ConnectorRegistry.contains("apple_health")
@@ -56,7 +56,7 @@ def test_apple_health_registered():
 
 def test_not_connected_no_files(tmp_path):
     """is_connected() returns False when neither data source exists."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     connector = AppleHealthConnector(
         export_path=str(tmp_path / "nope.xml"),
@@ -67,7 +67,7 @@ def test_not_connected_no_files(tmp_path):
 
 def test_connected_with_export(tmp_path):
     """is_connected() returns True when the export XML exists."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     export_file = tmp_path / "export.xml"
     export_file.write_text(_SAMPLE_EXPORT_XML, encoding="utf-8")
@@ -81,7 +81,7 @@ def test_connected_with_export(tmp_path):
 
 def test_sync_export_xml(tmp_path):
     """Sync from export XML yields correct Documents for each data type."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     export_file = tmp_path / "export.xml"
     export_file.write_text(_SAMPLE_EXPORT_XML, encoding="utf-8")
@@ -137,7 +137,7 @@ def test_sync_export_xml(tmp_path):
 
 def test_sync_with_since_filter(tmp_path):
     """Only records after the ``since`` date are included."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     export_file = tmp_path / "export.xml"
     export_file.write_text(_SAMPLE_EXPORT_XML, encoding="utf-8")
@@ -153,7 +153,7 @@ def test_sync_with_since_filter(tmp_path):
 
 def test_daily_totals_cover_the_day_of_the_last_sync(tmp_path):
     """A sync later the same day replaces the total of the whole day."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     export_file = tmp_path / "export.xml"
     export_file.write_text(_SAMPLE_EXPORT_XML, encoding="utf-8")
@@ -177,7 +177,7 @@ def test_daily_totals_cover_the_day_of_the_last_sync(tmp_path):
 
 def test_healthkit_daily_totals_cover_the_day_of_the_last_sync(tmp_path):
     """The HealthKit database is read from the start of that day as well."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     db_path = tmp_path / "healthdb.sqlite"
     midnight = datetime(2024, 3, 15, tzinfo=timezone.utc)
@@ -206,7 +206,7 @@ def test_healthkit_daily_totals_cover_the_day_of_the_last_sync(tmp_path):
 
 def test_disconnect_is_noop(tmp_path):
     """disconnect() does not raise for a local connector."""
-    from ultron.connectors.apple_health import AppleHealthConnector
+    from stray.connectors.apple_health import AppleHealthConnector
 
     connector = AppleHealthConnector(
         export_path=str(tmp_path / "nope.xml"),

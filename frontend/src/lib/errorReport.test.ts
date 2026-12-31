@@ -39,15 +39,15 @@ describe('errorReport', () => {
     const base = {
       message: 'Model failed',
       cause: 'not-found',
-      steps: ['ultron doctor'],
+      steps: ['stray doctor'],
       model: 'local',
-      backend: 'ultron brain',
+      backend: 'stray brain',
       provider: 'custom',
       error: 'Model not found',
     };
     const withoutConsole = buildIssueBody(base);
     expect(withoutConsole).toContain('Model failed');
-    expect(withoutConsole).toContain('ultron doctor');
+    expect(withoutConsole).toContain('stray doctor');
     expect(withoutConsole).toContain('Model not found');
     expect(withoutConsole).not.toContain('console err');
 
@@ -56,10 +56,10 @@ describe('errorReport', () => {
     expect(formatConsoleEntries(entries)).toContain('ERROR: console err');
   });
 
-  it('exposes __ultronConsole helpers', () => {
+  it('exposes __strayConsole helpers', () => {
     installConsoleCapture();
     const target = typeof window !== 'undefined' ? window : globalThis;
-    const api = Object.getOwnPropertyDescriptor(target, '__ultronConsole')?.value;
+    const api = Object.getOwnPropertyDescriptor(target, '__strayConsole')?.value;
     expect(api).toBeTruthy();
     expect(typeof api.get).toBe('function');
     expect(typeof api.clear).toBe('function');
@@ -84,7 +84,7 @@ describe('redaction of real provider keys', () => {
   });
 
   it('removes a Windows or POSIX account name from a path', () => {
-    const out = redactSecrets(String.raw`C:\Users\elton\AppData\Local\ultron.log and /home/elton/keys`);
+    const out = redactSecrets(String.raw`C:\Users\elton\AppData\Local\stray.log and /home/elton/keys`);
     expect(out).not.toContain('elton');
     expect(out).toContain('<user>');
   });
@@ -116,13 +116,13 @@ describe('redaction of real provider keys', () => {
   it('redacts a key inside JSON, where a quote follows the name', () => {
     // No provider prefix in the value: the quote after `api_key` is the only thing
     // the name-based rule would stop at, so this fails if the JSON rule is missing.
-    const out = redactSecrets('{"api_key": "plainmadeupvalue123", "model": "ultron-free"}');
+    const out = redactSecrets('{"api_key": "plainmadeupvalue123", "model": "stray-free"}');
     expect(out).not.toContain('plainmadeupvalue123');
-    expect(out).toContain('"model": "ultron-free"'); // the rest of the JSON survives
+    expect(out).toContain('"model": "stray-free"'); // the rest of the JSON survives
   });
 
   it('redacts an email address', () => {
-    const out = redactSecrets('login failed for elton.aguiar+ultron@example.co.uk at 12:00');
+    const out = redactSecrets('login failed for elton.aguiar+stray@example.co.uk at 12:00');
     expect(out).not.toContain('elton.aguiar');
     expect(out).not.toContain('example.co.uk');
     expect(out).toContain('at 12:00');
@@ -131,7 +131,7 @@ describe('redaction of real provider keys', () => {
   it('redacts a Windows user path inside the stringified diagnostics', () => {
     const body = buildIssueBody({
       message: 'log write failed',
-      diagnostics: { logPath: String.raw`C:\Users\elton\AppData\Local\ultron.log`, rows: [String.raw`C:\Users\elton\x`] },
+      diagnostics: { logPath: String.raw`C:\Users\elton\AppData\Local\stray.log`, rows: [String.raw`C:\Users\elton\x`] },
     });
     expect(body).toContain('### Diagnostics');
     expect(body).not.toContain('elton');

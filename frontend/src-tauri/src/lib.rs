@@ -7,7 +7,7 @@ use tauri_plugin_autostart::MacosLauncher;
 use tokio::sync::Mutex;
 
 const OLLAMA_PORT: u16 = 11434;
-const ULTRON_PORT: u16 = 8000;
+const STRAY_PORT: u16 = 8000;
 #[cfg(not(all(target_os = "windows", target_arch = "aarch64")))]
 const DESKTOP_UV_SYNC_COMMAND: &str =
     "uv sync --extra desktop --extra inference-cloud --extra inference-google --group desktop-native";
@@ -114,9 +114,9 @@ struct BootPlan {
     model_to_pull: Option<String>,
     /// Optional `(engine_key, bare_host)` override for a custom endpoint,
     /// e.g. `("lmstudio", "http://localhost:1234")`. Written into
-    /// ~/.openjarvis/config.toml so `ultron serve` picks it up.
+    /// ~/.stray/config.toml so `stray serve` picks it up.
     engine_host: Option<(String, String)>,
-    /// Args appended after `uv run ultron serve --port <port>`.
+    /// Args appended after `uv run stray serve --port <port>`.
     serve_args: Vec<String>,
 }
 
@@ -160,7 +160,7 @@ fn boot_plan(cfg: &InferenceConfig, ram_gb: f64) -> BootPlan {
                 .clone()
                 .filter(|h| !h.is_empty())
                 .map(|h| (engine.clone(), h));
-            // `model` may be empty if the config is malformed; `ultron serve`
+            // `model` may be empty if the config is malformed; `stray serve`
             // surfaces a clear error then (there is no universal default model
             // for an arbitrary endpoint).
             let model = cfg.model.clone().unwrap_or_default();
@@ -284,7 +284,7 @@ fn resolve_bin(name: &str) -> String {
     name.to_string()
 }
 
-/// Find the OpenUltron project root (contains pyproject.toml).
+/// Find the Stray project root (contains pyproject.toml).
 /// Checks OPENJARVIS_ROOT env var, the checkout beside the executable,
 /// then walks up from the executable before probing common clone locations.
 fn find_project_root() -> Option<std::path::PathBuf> {
@@ -307,18 +307,18 @@ fn find_project_root() -> Option<std::path::PathBuf> {
     // 3. Fallback: well-known direct paths
     let home = home_dir();
     let direct = [
-        format!("{home}/OpenUltron"),
-        format!("{home}/projects/hazy/OpenUltron"),
-        format!("{home}/projects/OpenUltron"),
-        format!("{home}/src/OpenUltron"),
-        format!("{home}/Documents/OpenUltron"),
-        format!("{home}/Desktop/OpenUltron"),
-        format!("{home}/Developer/OpenUltron"),
-        format!("{home}/dev/OpenUltron"),
-        format!("{home}/Code/OpenUltron"),
-        format!("{home}/code/OpenUltron"),
-        format!("{home}/repos/OpenUltron"),
-        format!("{home}/github/OpenUltron"),
+        format!("{home}/Stray"),
+        format!("{home}/projects/hazy/Stray"),
+        format!("{home}/projects/Stray"),
+        format!("{home}/src/Stray"),
+        format!("{home}/Documents/Stray"),
+        format!("{home}/Desktop/Stray"),
+        format!("{home}/Developer/Stray"),
+        format!("{home}/dev/Stray"),
+        format!("{home}/Code/Stray"),
+        format!("{home}/code/Stray"),
+        format!("{home}/repos/Stray"),
+        format!("{home}/github/Stray"),
     ];
     for p in &direct {
         let path = std::path::PathBuf::from(p);
@@ -327,8 +327,8 @@ fn find_project_root() -> Option<std::path::PathBuf> {
         }
     }
 
-    // 4. Shallow scan: look for OpenUltron one level inside common parent dirs.
-    //    This catches clones like ~/Documents/my-stuff/OpenUltron without
+    // 4. Shallow scan: look for Stray one level inside common parent dirs.
+    //    This catches clones like ~/Documents/my-stuff/Stray without
     //    needing to enumerate every possible intermediate folder.
     let scan_parents = [
         format!("{home}/Documents"),
@@ -346,11 +346,11 @@ fn find_project_root() -> Option<std::path::PathBuf> {
         let parent_path = std::path::PathBuf::from(parent);
         if let Ok(entries) = std::fs::read_dir(&parent_path) {
             for entry in entries.flatten() {
-                let candidate = entry.path().join("OpenUltron");
+                let candidate = entry.path().join("Stray");
                 if candidate.join("pyproject.toml").exists() {
                     return Some(candidate);
                 }
-                // Also check if the entry itself is OpenUltron (case-insensitive match)
+                // Also check if the entry itself is Stray (case-insensitive match)
                 if let Some(name) = entry.file_name().to_str() {
                     if name.eq_ignore_ascii_case("openjarvis")
                         && entry.path().join("pyproject.toml").exists()
@@ -372,8 +372,8 @@ fn project_root_near_executable(exe: &std::path::Path) -> Option<std::path::Path
         return Some(exe_dir.to_path_buf());
     }
 
-    // The Windows installer places the desktop executable in OpenUltron/ and
-    // clones the matching Python backend into OpenUltron/src/.
+    // The Windows installer places the desktop executable in Stray/ and
+    // clones the matching Python backend into Stray/src/.
     let installed_checkout = exe_dir.join("src");
     if installed_checkout.join("pyproject.toml").is_file() {
         return Some(installed_checkout);
@@ -393,7 +393,7 @@ fn project_root_near_executable(exe: &std::path::Path) -> Option<std::path::Path
 }
 
 // ---------------------------------------------------------------------------
-// BackendManager — owns the Ollama + Ultron server child processes
+// BackendManager — owns the Ollama + Stray server child processes
 // ---------------------------------------------------------------------------
 
 struct ChildHandle {
@@ -447,10 +447,10 @@ fn spawn_owned_child(cmd: &mut tokio::process::Command) -> std::io::Result<tokio
     cmd.spawn()
 }
 
-/// Rolling buffer holding the most recent ~16 KB of ultron stderr.
+/// Rolling buffer holding the most recent ~16 KB of stray stderr.
 ///
 /// Populated by a background drainer task spawned at boot so the pipe
-/// never fills and back-pressures `ultron serve`; consumed by the boot
+/// never fills and back-pressures `stray serve`; consumed by the boot
 /// path when surfacing failure messages.
 type StderrTail = Arc<Mutex<Vec<u8>>>;
 
@@ -458,8 +458,8 @@ const STDERR_TAIL_LIMIT: usize = 16 * 1024;
 
 struct BackendManager {
     ollama: Option<ChildHandle>,
-    ultron: Option<ChildHandle>,
-    ultron_stderr_tail: StderrTail,
+    stray: Option<ChildHandle>,
+    stray_stderr_tail: StderrTail,
     boot_task: Option<tauri::async_runtime::JoinHandle<()>>,
 }
 
@@ -467,8 +467,8 @@ impl Default for BackendManager {
     fn default() -> Self {
         Self {
             ollama: None,
-            ultron: None,
-            ultron_stderr_tail: Arc::new(Mutex::new(Vec::new())),
+            stray: None,
+            stray_stderr_tail: Arc::new(Mutex::new(Vec::new())),
             boot_task: None,
         }
     }
@@ -483,10 +483,10 @@ impl BackendManager {
             // not-yet-registered child and cannot write config after reset.
             let _ = task.await;
         }
-        if let Some(ref mut h) = self.ultron {
+        if let Some(ref mut h) = self.stray {
             h.kill().await;
         }
-        self.ultron = None;
+        self.stray = None;
         if let Some(ref mut h) = self.ollama {
             h.kill().await;
         }
@@ -533,7 +533,7 @@ impl Default for SetupStatus {
     fn default() -> Self {
         Self {
             phase: "awaiting_source".into(),
-            detail: "Choose where OpenUltron should run models.".into(),
+            detail: "Choose where Stray should run models.".into(),
             ollama_ready: false,
             server_ready: false,
             model_ready: false,
@@ -605,29 +605,29 @@ async fn endpoint_reachable(host: &str, timeout: Duration) -> bool {
     false
 }
 
-/// Outcome of waiting for `ultron serve` to become healthy.
+/// Outcome of waiting for `stray serve` to become healthy.
 ///
 /// Unlike [`wait_for_url`] this differentiates "server is up but degraded"
 /// (HTTP 503 — usually inference engine failed to load) from "server never
 /// came up" and from "child process died before serving anything", because
 /// each needs a different user-facing message.
 #[derive(Debug)]
-enum UltronStartResult {
+enum StrayStartResult {
     /// `/health` returned 2xx.
     Ready,
     /// Server replied 503. The body is the actionable message (typically
     /// "engine not ready" or a model-load error).
     ServiceUnavailable(String),
-    /// The `ultron serve` child exited before `/health` returned 2xx.
+    /// The `stray serve` child exited before `/health` returned 2xx.
     EarlyExit { code: Option<i32>, stderr: String },
     /// Deadline elapsed without ever seeing 2xx or an early exit.
     Timeout,
 }
 
-/// Spawn a detached task that continuously drains `ultron serve`'s
+/// Spawn a detached task that continuously drains `stray serve`'s
 /// stderr into a rolling tail buffer.
 ///
-/// We MUST keep reading stderr for as long as the child runs — `ultron
+/// We MUST keep reading stderr for as long as the child runs — `stray
 /// serve` is chatty (engine load progress, request logs), and the OS
 /// pipe buffer is small (4 KB on Windows, 64 KB on Linux). Once full,
 /// the child's next stderr write blocks indefinitely and the server
@@ -637,7 +637,7 @@ enum UltronStartResult {
 ///
 /// Returns immediately after spawning the task; the task ends naturally
 /// when the child closes stderr (i.e. exits).
-fn spawn_ultron_stderr_drainer(mut stderr: tokio::process::ChildStderr, tail: StderrTail) {
+fn spawn_stray_stderr_drainer(mut stderr: tokio::process::ChildStderr, tail: StderrTail) {
     use tokio::io::AsyncReadExt;
     tokio::spawn(async move {
         let mut buf = vec![0u8; 4096];
@@ -662,25 +662,25 @@ fn spawn_ultron_stderr_drainer(mut stderr: tokio::process::ChildStderr, tail: St
 ///
 /// Safe to call at any time; returns an empty string before the
 /// drainer has seen any bytes. Trimmed.
-async fn read_ultron_stderr_tail(backend: &SharedBackend) -> String {
-    let tail = backend.lock().await.ultron_stderr_tail.clone();
+async fn read_stray_stderr_tail(backend: &SharedBackend) -> String {
+    let tail = backend.lock().await.stray_stderr_tail.clone();
     let bytes = tail.lock().await.clone();
     String::from_utf8_lossy(&bytes).trim().to_string()
 }
 
-/// Poll `ultron serve` health, watching the child process state so we
+/// Poll `stray serve` health, watching the child process state so we
 /// never wait 10 minutes for a process that crashed in the first second.
-async fn wait_for_ultron_health(
+async fn wait_for_stray_health(
     url: &str,
     timeout: Duration,
     backend: &SharedBackend,
-) -> UltronStartResult {
+) -> StrayStartResult {
     let client = match reqwest::Client::builder()
         .timeout(Duration::from_secs(2))
         .build()
     {
         Ok(c) => c,
-        Err(_) => return UltronStartResult::Timeout,
+        Err(_) => return StrayStartResult::Timeout,
     };
     let deadline = tokio::time::Instant::now() + timeout;
     loop {
@@ -690,14 +690,14 @@ async fn wait_for_ultron_health(
         // the full HTTP timeout window.
         let exit_status = {
             let mut mgr = backend.lock().await;
-            match mgr.ultron.as_mut() {
+            match mgr.stray.as_mut() {
                 Some(h) => h.child.try_wait().ok().flatten(),
                 None => None,
             }
         };
         if let Some(status) = exit_status {
-            let stderr = read_ultron_stderr_tail(backend).await;
-            return UltronStartResult::EarlyExit {
+            let stderr = read_stray_stderr_tail(backend).await;
+            return StrayStartResult::EarlyExit {
                 code: status.code(),
                 stderr,
             };
@@ -708,14 +708,14 @@ async fn wait_for_ultron_health(
             Ok(resp) => {
                 let status = resp.status();
                 if status.is_success() {
-                    return UltronStartResult::Ready;
+                    return StrayStartResult::Ready;
                 }
                 if status == reqwest::StatusCode::SERVICE_UNAVAILABLE {
                     // Server is up but the inference engine is not. This
                     // is a terminal-for-us state — polling won't change
                     // anything; the user has to fix their engine config.
                     let body = resp.text().await.unwrap_or_default();
-                    return UltronStartResult::ServiceUnavailable(body);
+                    return StrayStartResult::ServiceUnavailable(body);
                 }
                 // Other non-2xx (e.g. 404 during a brief routing-table
                 // warmup window) — fall through and keep polling.
@@ -727,7 +727,7 @@ async fn wait_for_ultron_health(
         }
 
         if tokio::time::Instant::now() >= deadline {
-            return UltronStartResult::Timeout;
+            return StrayStartResult::Timeout;
         }
         tokio::time::sleep(Duration::from_millis(500)).await;
     }
@@ -887,7 +887,7 @@ fn format_uv_sync_failure(root: &std::path::Path, exit_code: Option<i32>, stderr
 
 /// Strip AppImage-injected environment from a subprocess command (#455).
 ///
-/// When the OpenUltron desktop binary is shipped as an AppImage, the AppImage
+/// When the Stray desktop binary is shipped as an AppImage, the AppImage
 /// runtime sets `LD_LIBRARY_PATH` (and friends) to the extracted-to-/tmp
 /// bundled lib dir. Any child we spawn inherits that env by default — but the
 /// children we spawn (`uv`, `ollama`, `git`) live outside the AppImage and
@@ -923,7 +923,7 @@ fn prepare_subprocess_for_appimage(cmd: &mut tokio::process::Command) {
 fn format_uv_sync_spawn_error(root: &std::path::Path, uv_bin: &str, err: &str) -> String {
     format!(
         "Could not run `uv sync`: {}. Verify uv is installed at \
-         `{}` and the OpenUltron repo is at `{}`.",
+         `{}` and the Stray repo is at `{}`.",
         err,
         uv_bin,
         root.display(),
@@ -1049,29 +1049,29 @@ async fn verify_openjarvis_rust_extension(
 
 fn port_owner_hint() -> String {
     if cfg!(target_os = "windows") {
-        format!("netstat -ano | findstr :{}", ULTRON_PORT)
+        format!("netstat -ano | findstr :{}", STRAY_PORT)
     } else {
-        format!("lsof -i :{}", ULTRON_PORT)
+        format!("lsof -i :{}", STRAY_PORT)
     }
 }
 
 fn format_port_unavailable(port: u16, reason: &str) -> String {
     format!(
         "Port {} is not available: {}. Stop the process using that port or \
-         change the OpenUltron port, then relaunch.\n\nTo identify it:\n  {}",
+         change the Stray port, then relaunch.\n\nTo identify it:\n  {}",
         port,
         reason,
         port_owner_hint(),
     )
 }
 
-fn check_ultron_port_available() -> Result<(), String> {
-    match std::net::TcpListener::bind(("127.0.0.1", ULTRON_PORT)) {
+fn check_stray_port_available() -> Result<(), String> {
+    match std::net::TcpListener::bind(("127.0.0.1", STRAY_PORT)) {
         Ok(listener) => {
             drop(listener);
             Ok(())
         }
-        Err(err) => Err(format_port_unavailable(ULTRON_PORT, &err.to_string())),
+        Err(err) => Err(format_port_unavailable(STRAY_PORT, &err.to_string())),
     }
 }
 
@@ -1251,8 +1251,8 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
             ));
             return;
         }
-        // Point `ultron serve` at the user's endpoint by writing the engine
-        // host into ~/.openjarvis/config.toml (the env var alone is shadowed by
+        // Point `stray serve` at the user's endpoint by writing the engine
+        // host into ~/.stray/config.toml (the env var alone is shadowed by
         // the engine's non-empty default host in the Python layer).
         if let Some((engine, host)) = &plan.engine_host {
             if let Err(e) = set_engine_host_in_config(engine, host) {
@@ -1269,7 +1269,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
         }
     }
 
-    // Phase 3: Start ultron serve
+    // Phase 3: Start stray serve
     {
         let mut s = status.lock().await;
         s.phase = "server".into();
@@ -1325,14 +1325,14 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
             return;
         }
 
-        let target_path = std::path::PathBuf::from(home_dir()).join("OpenUltron");
+        let target_path = std::path::PathBuf::from(home_dir()).join("Stray");
         let clone_target = target_path.display().to_string();
 
         // If the directory exists but is not a valid project, don't overwrite
         if target_path.exists() && !target_path.join("pyproject.toml").exists() {
             let mut s = status.lock().await;
             s.error = Some(format!(
-                "{} exists but is not a valid OpenUltron project. \
+                "{} exists but is not a valid Stray project. \
                  Remove it and relaunch, or set OPENJARVIS_ROOT to the correct path.",
                 clone_target,
             ));
@@ -1341,7 +1341,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
 
         {
             let mut s = status.lock().await;
-            s.detail = "Downloading OpenUltron (first launch)...".into();
+            s.detail = "Downloading Stray (first launch)...".into();
         }
 
         let mut clone_cmd = tokio::process::Command::new(&git_bin);
@@ -1367,7 +1367,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                     let stderr = String::from_utf8_lossy(&output.stderr);
                     let mut s = status.lock().await;
                     s.error = Some(format!(
-                        "Failed to download OpenUltron: {}. \
+                        "Failed to download Stray: {}. \
                          Clone manually: git clone https://github.com/codeWithNitish01/OpenUltron.git {}",
                         stderr.trim(),
                         clone_target,
@@ -1377,7 +1377,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                 Err(e) => {
                     let mut s = status.lock().await;
                     s.error = Some(format!(
-                        "Failed to download OpenUltron: {}. \
+                        "Failed to download Stray: {}. \
                          Clone manually: git clone https://github.com/codeWithNitish01/OpenUltron.git {}",
                         e, clone_target,
                     ));
@@ -1401,16 +1401,16 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
     //
     // The OLD behaviour was: any HTTP response (even 404) → `fuser -k 8000/tcp`
     // / `taskkill /PID /F`. That broke the legitimate case where a user had
-    // already started `ultron serve` in a terminal and then launched the
+    // already started `stray serve` in a terminal and then launched the
     // desktop app — the app killed their server, then raced to spawn its
     // own, sometimes losing the race and hanging.
     //
     // New behaviour, by response shape:
-    //   * 2xx /health        — healthy ultron serve. Attach to it; skip the
+    //   * 2xx /health        — healthy stray serve. Attach to it; skip the
     //                          uv-sync + spawn dance entirely. Done.
     //   * 503                — server is up but engine isn't ready. Surface
     //                          an actionable message; don't kill (matches
-    //                          our wait_for_ultron_health 503 contract).
+    //                          our wait_for_stray_health 503 contract).
     //   * any other status   — something else is listening on the port. Tell
     //                          the user via the error banner instead of
     //                          force-killing a foreign service.
@@ -1418,14 +1418,14 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
     //
     // TODO(#455 follow-up): validate /health response body before attaching
     // so a multi-user host can't trivially spoof us. Also accept a port
-    // override from config instead of hard-coding ULTRON_PORT.
+    // override from config instead of hard-coding STRAY_PORT.
     {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(2))
             .build()
             .unwrap();
         match client
-            .get(format!("http://127.0.0.1:{}/health", ULTRON_PORT))
+            .get(format!("http://127.0.0.1:{}/health", STRAY_PORT))
             .send()
             .await
         {
@@ -1436,7 +1436,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                 // snapshot. Small sleep between to give the server room.
                 tokio::time::sleep(Duration::from_millis(500)).await;
                 let confirm = client
-                    .get(format!("http://127.0.0.1:{}/health", ULTRON_PORT))
+                    .get(format!("http://127.0.0.1:{}/health", STRAY_PORT))
                     .send()
                     .await
                     .map(|r| r.status().is_success())
@@ -1455,8 +1455,8 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                         Ok(true) => {
                             let mut s = status.lock().await;
                             s.error = Some(format!(
-                                "An API server is already running on port {}, but OpenUltron cannot securely apply your new inference API key to a server it did not start. Stop that server, then try setup again.",
-                                ULTRON_PORT,
+                                "An API server is already running on port {}, but Stray cannot securely apply your new inference API key to a server it did not start. Stop that server, then try setup again.",
+                                STRAY_PORT,
                             ));
                             return;
                         }
@@ -1482,7 +1482,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                     let mut s = status.lock().await;
                     s.phase = "ready".into();
                     s.detail =
-                        format!("Connected to existing API server on port {}.", ULTRON_PORT,);
+                        format!("Connected to existing API server on port {}.", STRAY_PORT,);
                     s.server_ready = true;
                     s.model_ready = true;
                     s.ollama_ready = true;
@@ -1494,9 +1494,9 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                 s.error = Some(format!(
                     "An API server is already running on port {} but its \
                      inference engine isn't ready (HTTP 503). If this is your \
-                     `ultron serve`, wait for it to finish loading and relaunch. \
+                     `stray serve`, wait for it to finish loading and relaunch. \
                      Otherwise, stop that service or change the port.",
-                    ULTRON_PORT,
+                    STRAY_PORT,
                 ));
                 return;
             }
@@ -1508,8 +1508,8 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                 s.error = Some(format!(
                     "Port {} is already in use by another service (it answered \
                      /health with HTTP {}). Stop that service or change the \
-                     OpenUltron port, then relaunch.\n\nTo identify it:\n  {}",
-                    ULTRON_PORT,
+                     Stray port, then relaunch.\n\nTo identify it:\n  {}",
+                    STRAY_PORT,
                     resp.status(),
                     port_owner_hint(),
                 ));
@@ -1521,7 +1521,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
         }
     }
 
-    if let Err(err) = check_ultron_port_available() {
+    if let Err(err) = check_stray_port_available() {
         let mut s = status.lock().await;
         s.error = Some(err);
         return;
@@ -1541,9 +1541,9 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
     // Previously we ran `uv sync` with both stdout AND stderr piped to
     // /dev/null and discarded the exit code (`let _ = …`). When `uv sync`
     // failed — Windows path issues, network problems, lockfile conflicts —
-    // the user saw no error, the boot continued, `uv run ultron serve`
+    // the user saw no error, the boot continued, `uv run stray serve`
     // then ran in an under-provisioned venv, and the user waited the full
-    // 600s health-check window before getting "Ultron server did not
+    // 600s health-check window before getting "Stray server did not
     // become healthy in time" with no actionable detail (issue #331).
     //
     // Now: capture stderr, check the exit status, surface a useful error
@@ -1611,10 +1611,10 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
     let mut cmd = tokio::process::Command::new(&uv_bin);
     let mut serve_argv: Vec<String> = vec![
         "run".into(),
-        "ultron".into(),
+        "stray".into(),
         "serve".into(),
         "--port".into(),
-        ULTRON_PORT.to_string(),
+        STRAY_PORT.to_string(),
     ];
     serve_argv.extend(plan.serve_args.iter().cloned());
     // If the Ollama pull fell back to a different tag than planned, serve the
@@ -1644,9 +1644,9 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
     for (key, value) in cloud_keys_for_inference(&cfg) {
         cmd.env(&key, &value);
     }
-    let ultron_child = spawn_owned_child(&mut cmd);
+    let stray_child = spawn_owned_child(&mut cmd);
 
-    match ultron_child {
+    match stray_child {
         Ok(mut child) => {
             // Start draining stderr immediately. If we wait until the
             // health check returns we risk filling the 4 KB Windows pipe
@@ -1654,18 +1654,18 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
             // it can bind its HTTP port — exactly the symptom in #309.
             let stderr_handle = child.stderr.take();
             let mut mgr = backend.lock().await;
-            let tail = mgr.ultron_stderr_tail.clone();
-            mgr.ultron = Some(ChildHandle { child });
+            let tail = mgr.stray_stderr_tail.clone();
+            mgr.stray = Some(ChildHandle { child });
             drop(mgr);
             if let Some(stderr) = stderr_handle {
-                spawn_ultron_stderr_drainer(stderr, tail);
+                spawn_stray_stderr_drainer(stderr, tail);
             }
         }
         Err(e) => {
             let mut s = status.lock().await;
             s.error = Some(format!(
-                "Could not start ultron server: {}. \
-                 Make sure uv is installed (https://astral.sh/uv) and the OpenUltron repo is cloned at {}",
+                "Could not start stray server: {}. \
+                 Make sure uv is installed (https://astral.sh/uv) and the Stray repo is cloned at {}",
                 e,
                 root.display(),
             ));
@@ -1673,18 +1673,18 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
         }
     }
 
-    let server_url = format!("http://127.0.0.1:{}/health", ULTRON_PORT);
-    match wait_for_ultron_health(&server_url, Duration::from_secs(600), &backend).await {
-        UltronStartResult::Ready => {}
-        UltronStartResult::ServiceUnavailable(body) => {
+    let server_url = format!("http://127.0.0.1:{}/health", STRAY_PORT);
+    match wait_for_stray_health(&server_url, Duration::from_secs(600), &backend).await {
+        StrayStartResult::Ready => {}
+        StrayStartResult::ServiceUnavailable(body) => {
             let mut s = status.lock().await;
             s.error = Some(format!(
-                "Ultron server is running but the inference engine is not available \
+                "Stray server is running but the inference engine is not available \
                  (HTTP 503). This usually means the configured model couldn't be loaded.\n\n\
-                 Check the server logs, or run 'uv run ultron serve --port {}{}' \
+                 Check the server logs, or run 'uv run stray serve --port {}{}' \
                  from {} to see the engine error.\n\n\
                  Server response:\n{}",
-                ULTRON_PORT,
+                STRAY_PORT,
                 // Show the args actually passed (after `serve --port <port>`),
                 // including any post-fallback `--model` override.
                 match serve_argv.get(5..) {
@@ -1696,7 +1696,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
             ));
             return;
         }
-        UltronStartResult::EarlyExit { code, stderr } => {
+        StrayStartResult::EarlyExit { code, stderr } => {
             // `None` here means the OS didn't expose an exit code — on
             // Unix that's a signal kill (SIGKILL/SIGSEGV/...), on Windows
             // it means the process was terminated externally (Task
@@ -1707,10 +1707,10 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
             let mut s = status.lock().await;
             s.error = Some(if stderr.is_empty() {
                 format!(
-                    "Ultron server exited (code {}) before becoming ready.\n\n\
+                    "Stray server exited (code {}) before becoming ready.\n\n\
                      No stderr output. Check that:\n\
                      1. uv is installed ({})\n\
-                     2. The OpenUltron repo is at {}\n\
+                     2. The Stray repo is at {}\n\
                      3. 'uv sync' completes in that directory",
                     code_str,
                     uv_bin,
@@ -1718,27 +1718,27 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
                 )
             } else {
                 format!(
-                    "Ultron server exited (code {}) before becoming ready.\n\nStderr:\n{}",
+                    "Stray server exited (code {}) before becoming ready.\n\nStderr:\n{}",
                     code_str, stderr,
                 )
             });
             return;
         }
-        UltronStartResult::Timeout => {
-            let stderr = read_ultron_stderr_tail(&backend).await;
+        StrayStartResult::Timeout => {
+            let stderr = read_stray_stderr_tail(&backend).await;
             let mut s = status.lock().await;
             s.error = Some(if stderr.is_empty() {
                 format!(
-                    "Ultron server did not become ready within 10 minutes. Check that:\n\
+                    "Stray server did not become ready within 10 minutes. Check that:\n\
                      1. uv is installed ({})\n\
-                     2. The OpenUltron repo is at {}\n\
+                     2. The Stray repo is at {}\n\
                      3. Run 'uv sync' in that directory",
                     uv_bin,
                     root.display(),
                 )
             } else {
                 format!(
-                    "Ultron server did not become ready within 10 minutes.\n\nStderr:\n{}",
+                    "Stray server did not become ready within 10 minutes.\n\nStderr:\n{}",
                     stderr,
                 )
             });
@@ -1774,7 +1774,7 @@ async fn boot_backend(backend: SharedBackend, status: SharedStatus) {
 // ---------------------------------------------------------------------------
 
 fn api_base() -> String {
-    format!("http://127.0.0.1:{}", ULTRON_PORT)
+    format!("http://127.0.0.1:{}", STRAY_PORT)
 }
 
 #[tauri::command]
@@ -1794,7 +1794,7 @@ async fn start_backend(
 ) -> Result<(), String> {
     if read_configured_inference_config().is_none() {
         *status.lock().await = SetupStatus::default();
-        return Err("Choose an inference source before starting OpenUltron.".into());
+        return Err("Choose an inference source before starting Stray.".into());
     }
     let b = backend.inner().clone();
     let s = status.inner().clone();
@@ -1998,17 +1998,17 @@ async fn fetch_models(api_url: String) -> Result<serde_json::Value, String> {
 }
 
 #[tauri::command]
-async fn run_ultron_command(args: Vec<String>) -> Result<String, String> {
+async fn run_stray_command(args: Vec<String>) -> Result<String, String> {
     let uv_bin = resolve_bin("uv");
 
-    let mut cmd_args = vec!["run".to_string(), "ultron".to_string()];
+    let mut cmd_args = vec!["run".to_string(), "stray".to_string()];
     cmd_args.extend(args.iter().cloned());
 
     let mut cmd = tokio::process::Command::new(&uv_bin);
     cmd.args(&cmd_args);
-    // Run from the project root so `uv run ultron` resolves the OpenUltron
+    // Run from the project root so `uv run stray` resolves the Stray
     // project regardless of the app's launch cwd. In a packaged install the
-    // cwd isn't the checkout, so without this `ultron` isn't found and the
+    // cwd isn't the checkout, so without this `stray` isn't found and the
     // backend never starts — the UI then shows "Failed to get response"
     // (see #531).
     if let Some(ref root) = find_project_root() {
@@ -2023,7 +2023,7 @@ async fn run_ultron_command(args: Vec<String>) -> Result<String, String> {
         let output = cmd
             .output()
             .await
-            .map_err(|e| format!("Failed to launch ultron: {}", e))?;
+            .map_err(|e| format!("Failed to launch stray: {}", e))?;
         return if output.status.success() {
             Ok(String::from_utf8_lossy(&output.stdout).to_string())
         } else {
@@ -2031,7 +2031,7 @@ async fn run_ultron_command(args: Vec<String>) -> Result<String, String> {
         };
     }
 
-    // `ultron serve` is a long-running server that never exits. The old code
+    // `stray serve` is a long-running server that never exits. The old code
     // used `.output()`, which waits for the process to exit and so hung this
     // command forever — the "Start" button never resolved (#531). Spawn it
     // detached instead, drain stderr (a full 4 KB Windows pipe can otherwise
@@ -2040,18 +2040,18 @@ async fn run_ultron_command(args: Vec<String>) -> Result<String, String> {
         .stderr(std::process::Stdio::piped());
     let mut child = cmd
         .spawn()
-        .map_err(|e| format!("Failed to launch ultron serve: {}", e))?;
+        .map_err(|e| format!("Failed to launch stray serve: {}", e))?;
 
     let tail: StderrTail = Arc::new(Mutex::new(Vec::new()));
     if let Some(stderr) = child.stderr.take() {
-        spawn_ultron_stderr_drainer(stderr, tail.clone());
+        spawn_stray_stderr_drainer(stderr, tail.clone());
     }
 
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(2))
         .build()
         .map_err(|e| format!("Failed to build HTTP client: {}", e))?;
-    let url = format!("http://127.0.0.1:{}/health", ULTRON_PORT);
+    let url = format!("http://127.0.0.1:{}/health", STRAY_PORT);
     let deadline = tokio::time::Instant::now() + Duration::from_secs(120);
 
     loop {
@@ -2060,7 +2060,7 @@ async fn run_ultron_command(args: Vec<String>) -> Result<String, String> {
         if let Ok(Some(status)) = child.try_wait() {
             let stderr = String::from_utf8_lossy(tail.lock().await.as_slice()).into_owned();
             return Err(format!(
-                "ultron serve exited (code {:?}) before becoming healthy:\n{}",
+                "stray serve exited (code {:?}) before becoming healthy:\n{}",
                 status.code(),
                 stderr.trim()
             ));
@@ -2070,15 +2070,15 @@ async fn run_ultron_command(args: Vec<String>) -> Result<String, String> {
                 // Leave the server running (the Child is detached on drop —
                 // kill_on_drop defaults to false); `stop` tears it down.
                 return Ok(format!(
-                    "ultron serve is ready on http://127.0.0.1:{}",
-                    ULTRON_PORT
+                    "stray serve is ready on http://127.0.0.1:{}",
+                    STRAY_PORT
                 ));
             }
         }
         if tokio::time::Instant::now() >= deadline {
             return Err(format!(
-                "ultron serve did not become healthy on port {} within 120s.",
-                ULTRON_PORT
+                "stray serve did not become healthy on port {} within 120s.",
+                STRAY_PORT
             ));
         }
         tokio::time::sleep(Duration::from_millis(500)).await;
@@ -2179,7 +2179,7 @@ async fn submit_savings(
 // Cloud API key management
 // ---------------------------------------------------------------------------
 
-const SECURE_KEY_SERVICE: &str = "OpenUltron Cloud Keys";
+const SECURE_KEY_SERVICE: &str = "Stray Cloud Keys";
 // A first-run custom credential is kept in its own secure-storage slot until
 // the managed backend has passed every readiness gate.  In particular, do not
 // overwrite an existing <ENGINE>_API_KEY while setup can still be cancelled.
@@ -2199,7 +2199,7 @@ const MANAGED_CLOUD_KEY_NAMES: &[&str] = &[
 fn legacy_cloud_keys_path() -> std::path::PathBuf {
     let home = home_dir();
     std::path::PathBuf::from(home)
-        .join(".openjarvis")
+        .join(".stray")
         .join("cloud-keys.env")
 }
 
@@ -2412,7 +2412,7 @@ async fn reload_cloud_keys_for_owned_backend(
     status: &SharedStatus,
     keys: Vec<(String, String)>,
 ) {
-    let reload_url = format!("http://127.0.0.1:{}/v1/cloud/reload", ULTRON_PORT);
+    let reload_url = format!("http://127.0.0.1:{}/v1/cloud/reload", STRAY_PORT);
     reload_cloud_keys_for_owned_backend_at(backend, status, keys, &reload_url).await;
 }
 
@@ -2430,7 +2430,7 @@ async fn reload_cloud_keys_for_owned_backend_at(
     // child and let an unrelated process claim the port between the ownership
     // check and the credential POST.
     let mut manager = backend.lock().await;
-    let Some(handle) = manager.ultron.as_mut() else {
+    let Some(handle) = manager.stray.as_mut() else {
         return;
     };
     if !matches!(handle.child.try_wait(), Ok(None)) {
@@ -2556,7 +2556,7 @@ async fn delete_ollama_model(model_name: String) -> Result<serde_json::Value, St
 }
 
 // ---------------------------------------------------------------------------
-// Inference-source selection (~/.openjarvis/inference.json)
+// Inference-source selection (~/.stray/inference.json)
 // ---------------------------------------------------------------------------
 
 #[derive(serde::Serialize, serde::Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -2594,10 +2594,10 @@ fn legacy_config_is_confirmed() -> bool {
     true
 }
 
-/// Path to the inference-source config (~/.openjarvis/inference.json).
+/// Path to the inference-source config (~/.stray/inference.json).
 fn inference_config_path() -> std::path::PathBuf {
     std::path::PathBuf::from(home_dir())
-        .join(".openjarvis")
+        .join(".stray")
         .join("inference.json")
 }
 
@@ -2920,13 +2920,13 @@ fn upsert_engine_host(existing: &str, engine: &str, host: &str) -> Result<String
     Ok(doc.to_string())
 }
 
-/// Write the custom-endpoint host into ~/.openjarvis/config.toml so
-/// `ultron serve` (which reads that file via load_config) points at it.
+/// Write the custom-endpoint host into ~/.stray/config.toml so
+/// `stray serve` (which reads that file via load_config) points at it.
 /// The `<ENGINE>_HOST` env var is unreliable — it is shadowed by the engine's
 /// non-empty default host in the Python layer — so config.toml is the override.
 fn set_engine_host_in_config(engine: &str, host: &str) -> Result<(), String> {
     let path = std::path::PathBuf::from(home_dir())
-        .join(".openjarvis")
+        .join(".stray")
         .join("config.toml");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -3015,7 +3015,7 @@ mod native_overlay {
 
     fn conversation_path() -> std::path::PathBuf {
         std::path::PathBuf::from(super::home_dir())
-            .join(".openjarvis")
+            .join(".stray")
             .join("overlay-conversation.json")
     }
 
@@ -3078,9 +3078,9 @@ mod native_overlay {
     /// Build the native overlay panel.  Call once during app setup.
     pub unsafe fn create(html: &str, api_port: u16) {
         // --- Custom NSPanel subclass that accepts keyboard input ------
-        if Class::get("UltronOverlayPanel").is_none() {
+        if Class::get("StrayOverlayPanel").is_none() {
             let sup = Class::get("NSPanel").unwrap();
-            let mut decl = ClassDecl::new("UltronOverlayPanel", sup).unwrap();
+            let mut decl = ClassDecl::new("StrayOverlayPanel", sup).unwrap();
             extern "C" fn yes(_: &Object, _: Sel) -> BOOL {
                 YES
             }
@@ -3092,9 +3092,9 @@ mod native_overlay {
         }
 
         // --- WKNavigationDelegate — re-apply transparency after load --
-        if Class::get("UltronOverlayNavDelegate").is_none() {
+        if Class::get("StrayOverlayNavDelegate").is_none() {
             let sup = Class::get("NSObject").unwrap();
-            let mut decl = ClassDecl::new("UltronOverlayNavDelegate", sup).unwrap();
+            let mut decl = ClassDecl::new("StrayOverlayNavDelegate", sup).unwrap();
             extern "C" fn did_finish(_: &Object, _: Sel, wv: *mut Object, _nav: *mut Object) {
                 unsafe {
                     force_transparent(wv);
@@ -3108,9 +3108,9 @@ mod native_overlay {
         }
 
         // --- WKScriptMessageHandler so JS can call hide() ------------
-        if Class::get("UltronOverlayMsgHandler").is_none() {
+        if Class::get("StrayOverlayMsgHandler").is_none() {
             let sup = Class::get("NSObject").unwrap();
-            let mut decl = ClassDecl::new("UltronOverlayMsgHandler", sup).unwrap();
+            let mut decl = ClassDecl::new("StrayOverlayMsgHandler", sup).unwrap();
             extern "C" fn on_msg(_: &Object, _: Sel, _ctrl: *mut Object, msg: *mut Object) {
                 unsafe {
                     let body: *mut Object = msg_send![msg, body];
@@ -3150,7 +3150,7 @@ mod native_overlay {
         // NSWindowStyleMaskNonactivatingPanel = 1 << 7
         let style: u64 = 1 << 7;
 
-        let cls = Class::get("UltronOverlayPanel").unwrap();
+        let cls = Class::get("StrayOverlayPanel").unwrap();
         let panel: *mut Object = msg_send![cls, alloc];
         let panel: *mut Object = msg_send![panel,
             initWithContentRect: frame
@@ -3177,7 +3177,7 @@ mod native_overlay {
         let cfg: *mut Object = msg_send![cfg, init];
 
         // Attach message handler ("overlay" channel)
-        let hcls = Class::get("UltronOverlayMsgHandler").unwrap();
+        let hcls = Class::get("StrayOverlayMsgHandler").unwrap();
         let handler: *mut Object = msg_send![hcls, alloc];
         let handler: *mut Object = msg_send![handler, init];
         let uc: *mut Object = msg_send![cfg, userContentController];
@@ -3196,7 +3196,7 @@ mod native_overlay {
         force_transparent(wv);
 
         // Set navigation delegate so we re-apply after page loads
-        let nav_cls = Class::get("UltronOverlayNavDelegate").unwrap();
+        let nav_cls = Class::get("StrayOverlayNavDelegate").unwrap();
         let nav_del: *mut Object = msg_send![nav_cls, alloc];
         let nav_del: *mut Object = msg_send![nav_del, init];
         let _: () = msg_send![wv, setNavigationDelegate: nav_del];
@@ -3408,7 +3408,7 @@ pub fn run() {
             let health = MenuItemBuilder::with_id("health", "Health: starting...")
                 .enabled(false)
                 .build(app)?;
-            let quit = MenuItemBuilder::with_id("quit", "Quit OpenUltron").build(app)?;
+            let quit = MenuItemBuilder::with_id("quit", "Quit Stray").build(app)?;
 
             let menu = MenuBuilder::new(app)
                 .item(&show)
@@ -3420,7 +3420,7 @@ pub fn run() {
 
             let _tray = TrayIconBuilder::with_id("main")
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("OpenUltron")
+                .tooltip("Stray")
                 .menu(&menu)
                 .on_menu_event(move |app, event| match event.id().as_ref() {
                     "show" => {
@@ -3443,7 +3443,7 @@ pub fn run() {
             // Create native macOS overlay panel
             #[cfg(target_os = "macos")]
             unsafe {
-                native_overlay::create(include_str!("overlay.html"), ULTRON_PORT);
+                native_overlay::create(include_str!("overlay.html"), STRAY_PORT);
             }
 
             // Register Cmd+Shift+Space to toggle the overlay
@@ -3490,7 +3490,7 @@ pub fn run() {
             search_memory,
             fetch_agents,
             fetch_models,
-            run_ultron_command,
+            run_stray_command,
             fetch_savings,
             submit_savings,
             transcribe_audio,
@@ -3506,7 +3506,7 @@ pub fn run() {
             get_overlay_conversation,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building OpenUltron Desktop")
+        .expect("error while building Stray Desktop")
         .run(move |_app, event| {
             // Exit, not ExitRequested: macOS's own Quit (Cmd+Q) only sends Exit. And
             // wait for it, or the app is gone before the server has been stopped.
@@ -3597,9 +3597,9 @@ mod tests {
     #[test]
     fn project_root_installed_desktop_finds_checkout_beside_executable() {
         let root = unique_test_root("installed-desktop-root");
-        let install_dir = root.join("localappdata").join("OpenUltron");
+        let install_dir = root.join("localappdata").join("Stray");
         let bundled_checkout = install_dir.join("src");
-        let unrelated_clone = root.join("home").join("OpenUltron");
+        let unrelated_clone = root.join("home").join("Stray");
         std::fs::create_dir_all(&bundled_checkout).unwrap();
         std::fs::create_dir_all(&unrelated_clone).unwrap();
         std::fs::write(bundled_checkout.join("pyproject.toml"), "[project]\n").unwrap();
@@ -3657,12 +3657,12 @@ mod tests {
     #[test]
     fn failure_message_includes_exit_code_and_tail_and_hint() {
         let msg = format_uv_sync_failure(
-            Path::new("/home/u/.openjarvis/src"),
+            Path::new("/home/u/.stray/src"),
             Some(2),
             "error: failed to resolve numpy==2.1.3",
         );
         assert!(msg.contains("exit 2"));
-        assert!(msg.contains("/home/u/.openjarvis/src"));
+        assert!(msg.contains("/home/u/.stray/src"));
         assert!(msg.contains("failed to resolve numpy==2.1.3"));
         assert!(msg.contains(DESKTOP_UV_SYNC_COMMAND)); // actionable next step
     }
@@ -3699,7 +3699,7 @@ mod tests {
     #[test]
     fn uv_sync_rust_failure_mentions_toolchain() {
         let msg = format_uv_sync_failure(
-            Path::new("C:\\Users\\me\\OpenUltron"),
+            Path::new("C:\\Users\\me\\Stray"),
             Some(1),
             "maturin failed: linker `link.exe` not found while building openjarvis-rust",
         );
@@ -3712,7 +3712,7 @@ mod tests {
     #[test]
     fn extension_import_failure_names_verification_command() {
         let msg = format_extension_import_failure(
-            Path::new("C:\\Users\\me\\OpenUltron"),
+            Path::new("C:\\Users\\me\\Stray"),
             "ModuleNotFoundError: No module named 'openjarvis_rust'",
         );
         assert!(msg.contains("openjarvis_rust"));

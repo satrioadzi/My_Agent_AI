@@ -1,7 +1,7 @@
 # Contributing Guide
 
 This guide covers how to set up a development environment, run tests, and
-contribute code to Ultron.
+contribute code to Stray.
 
 ---
 
@@ -19,7 +19,7 @@ contribute code to Ultron.
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
+cd Stray
 uv sync --extra dev
 ```
 
@@ -46,15 +46,15 @@ dependencies (pytest, ruff, respx, pytest-asyncio, pytest-cov).
 ### Verify Installation
 
 ```bash
-uv run ultron --version   # Should print 0.1.0
-uv run ultron --help      # Show all subcommands
+uv run stray --version   # Should print 0.1.0
+uv run stray --help      # Show all subcommands
 ```
 
 ---
 
 ## Running Tests
 
-Ultron uses [pytest](https://docs.pytest.org/) with approximately 1,000+
+Stray uses [pytest](https://docs.pytest.org/) with approximately 1,000+
 tests organized by module.
 
 ### Full Test Suite
@@ -88,7 +88,7 @@ uv run pytest tests/learning/ -v     # All learning tests
 ### Test Coverage
 
 ```bash
-uv run pytest tests/ --cov=ultron --cov-report=html
+uv run pytest tests/ --cov=stray --cov-report=html
 ```
 
 ### Test Markers
@@ -125,7 +125,7 @@ uv run pytest tests/ -m "not cloud" -v   # Skip cloud tests
 
 ## Linting
 
-Ultron uses [Ruff](https://docs.astral.sh/ruff/) for linting, configured
+Stray uses [Ruff](https://docs.astral.sh/ruff/) for linting, configured
 in `pyproject.toml`:
 
 ```bash
@@ -170,15 +170,15 @@ docstrings with the NumPy docstring style.
 
 ## Project Structure
 
-The source code is organized under `src/ultron/`:
+The source code is organized under `src/stray/`:
 
 ```
-src/ultron/
+src/stray/
     __init__.py                 # Package root, __version__
-    sdk.py                      # Ultron class — high-level Python SDK
+    sdk.py                      # Stray class — high-level Python SDK
 
     core/                       # Shared infrastructure
-        config.py               # UltronConfig, hardware detection, TOML loader
+        config.py               # StrayConfig, hardware detection, TOML loader
         events.py               # EventBus pub/sub system
         registry.py             # RegistryBase[T] and all typed registries
         types.py                # Message, ModelSpec, ToolResult, Trace, etc.
@@ -259,13 +259,13 @@ src/ultron/
 
     cli/                        # Click CLI commands
         __init__.py             # main group
-        ask.py                  # ultron ask
-        init_cmd.py             # ultron init
-        model.py                # ultron model list/info
-        memory_cmd.py           # ultron memory index/search/stats
-        telemetry_cmd.py        # ultron telemetry stats/export/clear
-        bench_cmd.py            # ultron bench run
-        serve.py                # ultron serve
+        ask.py                  # stray ask
+        init_cmd.py             # stray init
+        model.py                # stray model list/info
+        memory_cmd.py           # stray memory index/search/stats
+        telemetry_cmd.py        # stray telemetry stats/export/clear
+        bench_cmd.py            # stray bench run
+        serve.py                # stray serve
 ```
 
 ---
@@ -288,7 +288,7 @@ implementations are added by decorating a class -- no factory modifications
 needed:
 
 ```python
-from ultron.core.registry import EngineRegistry
+from stray.core.registry import EngineRegistry
 
 @EngineRegistry.register("my_engine")
 class MyEngine(InferenceEngine):
@@ -315,7 +315,7 @@ pattern to fail gracefully when deps are not installed:
 ```python
 # In __init__.py — import to trigger registration
 try:
-    import ultron.memory.faiss_backend  # noqa: F401
+    import stray.memory.faiss_backend  # noqa: F401
 except ImportError:
     pass
 ```
@@ -359,7 +359,7 @@ class BenchmarkResult:
 
 ### Import Style
 
-- Absolute imports only (`from ultron.core.registry import ...`)
+- Absolute imports only (`from stray.core.registry import ...`)
 - Sort imports with `ruff` (isort rules enabled)
 - Place `from __future__ import annotations` as the first import
 

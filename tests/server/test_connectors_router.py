@@ -24,7 +24,7 @@ def _no_embedder():
     """
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(
-            "ultron.connectors.embeddings.OllamaEmbedder.is_available",
+            "stray.connectors.embeddings.OllamaEmbedder.is_available",
             lambda self: False,
         )
         yield
@@ -38,7 +38,7 @@ def app():
     except ImportError:
         pytest.skip("fastapi not installed")
 
-    from ultron.server.connectors_router import create_connectors_router
+    from stray.server.connectors_router import create_connectors_router
 
     _app = FastAPI()
     router = create_connectors_router()
@@ -111,9 +111,9 @@ def test_disconnect_clears_stale_sync_checkpoint(app) -> None:
     risking skipped items in the new vault whose timestamps predate the
     old watermark.
     """
-    from ultron.connectors.pipeline import IngestionPipeline
-    from ultron.connectors.store import KnowledgeStore
-    from ultron.connectors.sync_engine import SyncEngine
+    from stray.connectors.pipeline import IngestionPipeline
+    from stray.connectors.store import KnowledgeStore
+    from stray.connectors.sync_engine import SyncEngine
 
     with KnowledgeStore() as store:
         with SyncEngine(pipeline=IngestionPipeline(store=store)) as engine:
@@ -141,7 +141,7 @@ def test_disconnect_purges_previously_ingested_content(app) -> None:
     discards the new content -- the user's real notes never get indexed,
     with no error surfaced anywhere.
     """
-    from ultron.connectors.store import KnowledgeStore
+    from stray.connectors.store import KnowledgeStore
 
     with KnowledgeStore() as store:
         store.store(
@@ -168,9 +168,9 @@ def test_disconnect_purges_previously_ingested_content(app) -> None:
 
 
 def test_disconnect_cancels_inflight_sync_before_purge(app) -> None:
-    from ultron.connectors._stubs import Document, SyncStatus
-    from ultron.connectors.store import KnowledgeStore
-    from ultron.server.connectors_router import _instances
+    from stray.connectors._stubs import Document, SyncStatus
+    from stray.connectors.store import KnowledgeStore
+    from stray.server.connectors_router import _instances
 
     started = threading.Event()
     released = threading.Event()
@@ -242,9 +242,9 @@ def test_disconnect_timeout_preserves_source_and_guards_reconnect(
     monkeypatch,
     tmp_path,
 ) -> None:
-    from ultron.connectors._stubs import SyncStatus
-    from ultron.server import connectors_router
-    from ultron.server.connectors_router import _instances
+    from stray.connectors._stubs import SyncStatus
+    from stray.server import connectors_router
+    from stray.server.connectors_router import _instances
 
     started = threading.Event()
     released = threading.Event()
@@ -324,9 +324,9 @@ def test_disconnect_prevents_sync_start_racing_checkpoint_read(
     monkeypatch,
 ) -> None:
     """Disconnect waits for an in-progress start decision, then purges it."""
-    from ultron.connectors._stubs import Document, SyncStatus
-    from ultron.connectors.sync_engine import SyncEngine
-    from ultron.server.connectors_router import _instances
+    from stray.connectors._stubs import Document, SyncStatus
+    from stray.connectors.sync_engine import SyncEngine
+    from stray.server.connectors_router import _instances
 
     baseline_started = threading.Event()
     release_baseline = threading.Event()
@@ -404,7 +404,7 @@ def test_disconnect_prevents_sync_start_racing_checkpoint_read(
         assert sync_response[0].json()["status"] == "started"
         assert disconnect_response[0].status_code == 200
 
-        from ultron.connectors.store import KnowledgeStore
+        from stray.connectors.store import KnowledgeStore
 
         with KnowledgeStore() as store:
             assert not any(
@@ -419,9 +419,9 @@ def test_disconnect_prevents_sync_start_racing_checkpoint_read(
 
 
 def test_disconnect_preserves_source_owned_by_connected_peer(app) -> None:
-    from ultron.connectors._stubs import SyncStatus
-    from ultron.connectors.store import KnowledgeStore
-    from ultron.server.connectors_router import _instances
+    from stray.connectors._stubs import SyncStatus
+    from stray.connectors.store import KnowledgeStore
+    from stray.server.connectors_router import _instances
 
     class FakeConnector:
         def __init__(self, connector_id, indexed_sources=()):
@@ -464,10 +464,10 @@ def test_disconnect_preserves_source_owned_by_connected_peer(app) -> None:
 
 
 def test_disconnect_restores_checkpoint_when_purge_fails(app, monkeypatch) -> None:
-    from ultron.connectors.pipeline import IngestionPipeline
-    from ultron.connectors.store import KnowledgeStore
-    from ultron.connectors.sync_engine import SyncEngine
-    from ultron.server.connectors_router import _instances
+    from stray.connectors.pipeline import IngestionPipeline
+    from stray.connectors.store import KnowledgeStore
+    from stray.connectors.sync_engine import SyncEngine
+    from stray.server.connectors_router import _instances
 
     class FakeObsidian:
         indexed_sources = ("obsidian",)
@@ -537,8 +537,8 @@ def test_trigger_sync(app, tmp_path: Path) -> None:
 
 def test_connect_slack_bot_token_returns_400(app, tmp_path: Path) -> None:
     """POST connect with an xoxb- token is rejected 400 and writes nothing."""
-    from ultron.connectors.slack_connector import SlackConnector
-    from ultron.server.connectors_router import _instances
+    from stray.connectors.slack_connector import SlackConnector
+    from stray.server.connectors_router import _instances
 
     creds = tmp_path / "slack.json"
     _instances["slack"] = SlackConnector(credentials_path=str(creds))
@@ -560,8 +560,8 @@ def test_connect_granola_invalid_key_returns_400_keeps_existing(
     import json
     from unittest.mock import patch
 
-    from ultron.connectors.granola import GranolaConnector, GranolaKeyError
-    from ultron.server.connectors_router import (
+    from stray.connectors.granola import GranolaConnector, GranolaKeyError
+    from stray.server.connectors_router import (
         _ensure_connectors_registered,
         _instances,
     )
@@ -575,7 +575,7 @@ def test_connect_granola_invalid_key_returns_400_keeps_existing(
     _instances["granola"] = GranolaConnector(credentials_path=str(creds))
     try:
         with patch(
-            "ultron.connectors.granola._granola_api_validate_key",
+            "stray.connectors.granola._granola_api_validate_key",
             side_effect=GranolaKeyError(
                 "Invalid API key. Check your key in Granola Settings → API."
             ),
@@ -621,11 +621,11 @@ def test_connect_persists_generic_token_connector_credentials(
 ) -> None:
     """The generic token panel must actually configure each token connector."""
 
-    from ultron.connectors.github_notifications import GitHubNotificationsConnector
-    from ultron.connectors.oura import OuraConnector
-    from ultron.connectors.weather import WeatherConnector
-    from ultron.core.registry import ConnectorRegistry
-    from ultron.server.connectors_router import _instances
+    from stray.connectors.github_notifications import GitHubNotificationsConnector
+    from stray.connectors.oura import OuraConnector
+    from stray.connectors.weather import WeatherConnector
+    from stray.core.registry import ConnectorRegistry
+    from stray.server.connectors_router import _instances
 
     path = tmp_path / filename
     constructors = {
@@ -639,11 +639,11 @@ def test_connect_persists_generic_token_connector_credentials(
     ConnectorRegistry.register_value(connector_id, type(instance))
     validators = {
         "github_notifications": (
-            "ultron.connectors.github_notifications._github_api_get",
+            "stray.connectors.github_notifications._github_api_get",
             [],
         ),
-        "oura": ("ultron.connectors.oura._oura_api_get", {}),
-        "weather": ("ultron.connectors.weather._weather_api_get", {}),
+        "oura": ("stray.connectors.oura._oura_api_get", {}),
+        "weather": ("stray.connectors.weather._weather_api_get", {}),
     }
     target, result = validators[connector_id]
     monkeypatch.setattr(target, lambda *args, **kwargs: result)
@@ -664,11 +664,11 @@ def test_connect_persists_generic_token_connector_credentials(
 
 def test_invalid_token_is_not_persisted_or_synced(app, tmp_path, monkeypatch) -> None:
     """Validation failure preserves an existing credential byte-for-byte."""
-    from ultron.connectors.github_notifications import (
+    from stray.connectors.github_notifications import (
         GitHubNotificationsConnector,
     )
-    from ultron.core.registry import ConnectorRegistry
-    from ultron.server.connectors_router import _instances
+    from stray.core.registry import ConnectorRegistry
+    from stray.server.connectors_router import _instances
 
     path = tmp_path / "github.json"
     original = '{"token":"known-good"}'
@@ -684,7 +684,7 @@ def test_invalid_token_is_not_persisted_or_synced(app, tmp_path, monkeypatch) ->
 
     instance.sync = sync
     monkeypatch.setattr(
-        "ultron.connectors.github_notifications._github_api_get",
+        "stray.connectors.github_notifications._github_api_get",
         lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("401 Unauthorized")),
     )
     _instances["github_notifications"] = instance
@@ -702,8 +702,8 @@ def test_invalid_token_is_not_persisted_or_synced(app, tmp_path, monkeypatch) ->
 
 def test_connect_weather_requires_location(app, tmp_path: Path) -> None:
     """Weather must not report connected with an API key it cannot use."""
-    from ultron.connectors.weather import WeatherConnector
-    from ultron.server.connectors_router import _instances
+    from stray.connectors.weather import WeatherConnector
+    from stray.server.connectors_router import _instances
 
     path = tmp_path / "weather.json"
     _instances["weather"] = WeatherConnector(token_path=str(path))
@@ -720,8 +720,8 @@ def test_connect_news_rss_requires_and_persists_feeds(app, tmp_path: Path) -> No
     """A local connector with required setup cannot claim success for ``{}``."""
     from unittest.mock import patch
 
-    from ultron.connectors.news_rss import NewsRSSConnector
-    from ultron.server.connectors_router import (
+    from stray.connectors.news_rss import NewsRSSConnector
+    from stray.server.connectors_router import (
         _ensure_connectors_registered,
         _instances,
     )
@@ -734,9 +734,9 @@ def test_connect_news_rss_requires_and_persists_feeds(app, tmp_path: Path) -> No
     try:
         assert app.post("/v1/connectors/news_rss/connect", json={}).status_code == 400
         with (
-            patch("ultron.security.ssrf.check_ssrf", return_value=None),
+            patch("stray.security.ssrf.check_ssrf", return_value=None),
             patch(
-                "ultron.connectors.news_rss._resolve_host_addresses",
+                "stray.connectors.news_rss._resolve_host_addresses",
                 return_value=("93.184.216.34",),
             ),
         ):
@@ -758,9 +758,9 @@ def test_gmail_quota_exhaustion_is_reported_as_rate_limited(app, monkeypatch):
 
     import httpx
 
-    from ultron.connectors._stubs import SyncStatus
-    from ultron.connectors.sync_engine import SyncEngine
-    from ultron.server.connectors_router import _instances
+    from stray.connectors._stubs import SyncStatus
+    from stray.connectors.sync_engine import SyncEngine
+    from stray.server.connectors_router import _instances
 
     class QuotaConnector:
         connector_id = "gmail"

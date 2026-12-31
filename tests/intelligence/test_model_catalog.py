@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from ultron.core.registry import ModelRegistry
-from ultron.core.types import ModelSpec
-from ultron.intelligence.model_catalog import (
+from stray.core.registry import ModelRegistry
+from stray.core.types import ModelSpec
+from stray.intelligence.model_catalog import (
     BUILTIN_MODELS,
     merge_discovered_models,
     register_builtin_models,
